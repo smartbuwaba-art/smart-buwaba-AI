@@ -1,7 +1,7 @@
 package com.smartbuwaba.siri
 
 import android.Manifest
-import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -11,19 +11,17 @@ import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val microphoneRequestCode = 4102
     private var pendingWebPermission: PermissionRequest? = null
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         webView = WebView(this)
@@ -37,16 +35,13 @@ class MainActivity : ComponentActivity() {
         webView.addJavascriptInterface(BuwabaAndroidBridge(), "SmartBuwabaNative")
 
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                return if (uri.host == "smart-buwaba-ai-app.vercel.app") {
-                    false
-                } else {
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    } catch (_: Exception) {
-                        Toast.makeText(this@MainActivity, "Sindingathe kutsegula link imeneyi.", Toast.LENGTH_SHORT).show()
-                    }
+                if (uri.scheme == "https" && uri.host == "smart-buwaba-ai-app.vercel.app") return false
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    true
+                } catch (_: Exception) {
                     true
                 }
             }
@@ -59,17 +54,17 @@ class MainActivity : ComponentActivity() {
                     request.deny()
                     return
                 }
-                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                     request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
                 } else {
                     pendingWebPermission = request
-                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.RECORD_AUDIO), microphoneRequestCode)
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), microphoneRequestCode)
                 }
             }
         }
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), microphoneRequestCode)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), microphoneRequestCode)
         }
 
         if (savedInstanceState == null) {
@@ -82,45 +77,53 @@ class MainActivity : ComponentActivity() {
     inner class BuwabaAndroidBridge {
         @JavascriptInterface
         fun openApp(appName: String): Boolean {
-            return runOnUiThreadAndReturn {
-                try {
-                    val intent = when (appName.lowercase()) {
-                        "camera" -> Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
-                        "settings" -> Intent(Settings.ACTION_SETTINGS)
-                        "calculator" -> packageIntent("com.google.android.calculator") ?: packageIntent("com.android.calculator2")
-                        "whatsapp" -> packageIntent("com.whatsapp") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/"))
-                        "youtube" -> packageIntent("com.google.android.youtube") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/"))
-                        "youtube_music" -> packageIntent("com.google.android.apps.youtube.music") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/"))
-                        "spotify" -> packageIntent("com.spotify.music") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/"))
-                        "facebook" -> packageIntent("com.facebook.katana") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/"))
-                        "instagram" -> packageIntent("com.instagram.android") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/"))
-                        "google_maps" -> packageIntent("com.google.android.apps.maps") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/"))
-                        "gmail" -> packageIntent("com.google.android.gm") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://mail.google.com/"))
-                        "chrome" -> packageIntent("com.android.chrome") ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
-                        "play_store" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store"))
-                        else -> null
+            return try {
+                val intent = when (appName.lowercase()) {
+                    "camera" -> Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+                    "settings" -> Intent(Settings.ACTION_SETTINGS)
+                    "calculator" -> packageIntent("com.google.android.calculator")
+                        ?: packageIntent("com.android.calculator2")
+                    "file_explorer" -> Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
                     }
-                    if (intent == null) {
-                        Toast.makeText(this@MainActivity, "App imeneyi sinapezeke pa phone.", Toast.LENGTH_SHORT).show()
-                        false
-                    } else {
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    "whatsapp" -> packageIntent("com.whatsapp")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/"))
+                    "youtube" -> packageIntent("com.google.android.youtube")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/"))
+                    "youtube_music" -> packageIntent("com.google.android.apps.youtube.music")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/"))
+                    "spotify" -> packageIntent("com.spotify.music")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/"))
+                    "facebook" -> packageIntent("com.facebook.katana")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/"))
+                    "instagram" -> packageIntent("com.instagram.android")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/"))
+                    "google_maps" -> packageIntent("com.google.android.apps.maps")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/"))
+                    "gmail" -> packageIntent("com.google.android.gm")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://mail.google.com/"))
+                    "chrome" -> packageIntent("com.android.chrome")
+                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
+                    "play_store" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store"))
+                    else -> null
+                } ?: return false
+
+                runOnUiThread {
+                    try {
                         startActivity(intent)
-                        true
+                    } catch (_: Exception) {
+                        Toast.makeText(this@MainActivity, "App imeneyi sinapezeke pa phone.", Toast.LENGTH_SHORT).show()
                     }
-                } catch (_: Exception) {
-                    false
                 }
+                true
+            } catch (_: Exception) {
+                false
             }
         }
 
         private fun packageIntent(packageName: String): Intent? =
             packageManager.getLaunchIntentForPackage(packageName)
-
-        private fun runOnUiThreadAndReturn(action: () -> Boolean): Boolean {
-            // JavaScript bridge calls run on a WebView thread; resolve synchronously for the web app.
-            return action()
-        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
