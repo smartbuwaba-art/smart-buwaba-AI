@@ -1372,7 +1372,9 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
   // Show safe, explicit local-app shortcuts only inside the native Android/Windows wrapper.
   const nativeAppActions = byId('nativeAppActions');
   const nativeAppBridge = window.SmartBuwabaNative || window.SmartBuwabaDesktop;
-  if (nativeAppActions && nativeAppBridge && typeof nativeAppBridge.openApp === 'function') {
+  let ownerSessionActive = false;
+  try { const session = JSON.parse(localStorage.getItem('smart-buwaba-owner-session-v1') || 'null'); ownerSessionActive = !!(session && Number(session.expiresAt) > Date.now()); } catch (e) { ownerSessionActive = false; }
+  if (nativeAppActions && nativeAppBridge && typeof nativeAppBridge.openApp === 'function' && ownerSessionActive) {
     nativeAppActions.classList.remove('hidden');
     const platform = typeof nativeAppBridge.getPlatform === 'function'
       ? nativeAppBridge.getPlatform()
