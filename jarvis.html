@@ -39,6 +39,11 @@ const appCatalog=[
 {id:'contacts',label:'Contacts',desc:'Choose a contact'},
 {id:'calendar',label:'Calendar',desc:'Create a calendar event'},
 {id:'clock',label:'Clock',desc:'Open alarms'},
+{id:'wifi_settings',label:'Wi-Fi',desc:'Open Wi-Fi settings'},
+{id:'bluetooth_settings',label:'Bluetooth',desc:'Open Bluetooth settings'},
+{id:'notepad',label:'Notepad',desc:'Open text editor'},
+{id:'paint',label:'Paint',desc:'Open drawing app'},
+{id:'task_manager',label:'Task Manager',desc:'View running tasks'},
 {id:'whatsapp',label:'WhatsApp',desc:'Open WhatsApp'},
 {id:'youtube',label:'YouTube',desc:'Open YouTube'},
 {id:'youtube_music',label:'YouTube Music',desc:'Open music'},
@@ -52,8 +57,12 @@ const appCatalog=[
 function renderAppLauncher(){
  const bridge=window.SmartBuwabaNative||window.SmartBuwabaDesktop;
  const supported=!!(bridge&&typeof bridge.openApp==='function');
- $('#detailStatus').textContent=supported?'Native app bridge detected. Choose an app; each action asks for confirmation.':'No native app bridge detected. Open this page inside the Smart Buwaba Android app or Windows companion to launch installed apps.';
- appCatalog.forEach(app=>{
+ const platform=supported?(typeof bridge.getPlatform==='function'?bridge.getPlatform():(bridge.platform||'unknown')):'browser';
+ const androidOnly=new Set(['phone','messages','contacts','calendar','wifi_settings','bluetooth_settings']);
+ const windowsOnly=new Set(['notepad','paint','task_manager']);
+ const visibleApps=platform==='android'?appCatalog.filter(app=>!windowsOnly.has(app.id)):platform==='win32'?appCatalog.filter(app=>!androidOnly.has(app.id)):appCatalog;
+ $('#detailStatus').textContent=supported?'Native '+platform+' bridge detected. Choose an app; each action asks for confirmation.':'No native app bridge detected. Open this page inside the Smart Buwaba Android app or Windows companion to launch installed apps.';
+ visibleApps.forEach(app=>{
   const b=document.createElement('button');b.type='button';b.className='action appLaunch';b.innerHTML='<strong>'+app.label+'</strong><small>'+app.desc+'</small>';
   b.disabled=!supported;b.addEventListener('click',()=>launchApprovedApp(app));$('#detailActions').append(b);
  });
