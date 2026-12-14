@@ -70,7 +70,8 @@ function renderAppLauncher(){
 async function launchApprovedApp(app){
  const bridge=window.SmartBuwabaNative||window.SmartBuwabaDesktop;
  if(!bridge||typeof bridge.openApp!=='function'){ $('#detailStatus').textContent='Native app bridge is unavailable in this browser.';return; }
- if(!window.confirm('Allow JARVIS to open '+app.label+' on this device?'))return;
+ const platform=typeof bridge.getPlatform==='function'?bridge.getPlatform():(bridge.platform||'unknown');
+ if(platform!=='android'&&!window.confirm('Allow JARVIS to open '+app.label+' on this device?'))return;
  $('#detailStatus').textContent='Requesting permission to open '+app.label+'…';
  try{
   const ok=await Promise.resolve(bridge.openApp(app.id));
