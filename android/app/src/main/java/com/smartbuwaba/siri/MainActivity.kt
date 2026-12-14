@@ -166,6 +166,74 @@ class MainActivity : Activity() {
             }
         }
 
+
+        @JavascriptInterface
+        fun openDialer(rawNumber: String): Boolean {
+            val number = rawNumber.filter { it.isDigit() || it == '+' }
+            if (number.count { it.isDigit() } !in 7..15) return false
+            return confirmAndLaunch(
+                Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")),
+                "Open phone dialer?",
+                "Review $number, then tap Call yourself. JARVIS will not place the call."
+            )
+        }
+
+        @JavascriptInterface
+        fun openSmsComposer(rawNumber: String, message: String): Boolean {
+            val number = rawNumber.filter { it.isDigit() || it == '+' }
+            if (number.count { it.isDigit() } !in 7..15 || message.isBlank() || message.length > 4000) return false
+            val uri = Uri.parse("smsto:$number").buildUpon()
+                .appendQueryParameter("sms_body", message).build()
+            return confirmAndLaunch(
+                Intent(Intent.ACTION_SENDTO, uri),
+                "Review SMS message?",
+                "Check the recipient and message. You must tap Send in the Messages app."
+            )
+        }
+
+        @JavascriptInterface
+        fun openWhatsAppComposer(rawNumber: String, message: String): Boolean {
+            val number = rawNumber.filter { it.isDigit() }
+            if (number.length !in 7..15 || message.isBlank() || message.length > 4000) return false
+            val uri = Uri.parse("https://wa.me/$number").buildUpon()
+                .appendQueryParameter("text", message).build()
+            return confirmAndLaunch(
+                Intent(Intent.ACTION_VIEW, uri),
+                "Open WhatsApp draft?",
+                "Check the recipient and message in WhatsApp. You must tap Send yourself."
+            )
+        }
+
+        private fun confirmAndLaunch(intent: Intent, title: String, message: String): Boolean {
+            return try {
+                val decision = CountDownLatch(1)
+                var launched = false
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) {
+                        decision.countDown()
+                    } else {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle(title)
+                            .setMessage(message)
+                            .setPositiveButton("Continue") { _, _ ->
+                                try {
+                                    startActivity(intent)
+                                    launched = true
+                                } catch (_: Exception) {
+                                    Toast.makeText(this@MainActivity, "App imeneyi sinapezeke pa phone.", Toast.LENGTH_SHORT).show()
+                                }
+                                decision.countDown()
+                            }
+                            .setNegativeButton("Cancel") { _, _ -> decision.countDown() }
+                            .setOnCancelListener { decision.countDown() }
+                            .show()
+                    }
+                }
+                decision.await(35, TimeUnit.SECONDS)
+                launched
+            } catch (_: Exception) { false }
+        }
+
         private fun packageIntent(packageName: String): Intent? =
             packageManager.getLaunchIntentForPackage(packageName)
 
