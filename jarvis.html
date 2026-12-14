@@ -18,7 +18,8 @@
 <div class="foot">SMART BUWABA AI • JARVIS</div></div></main></div>
 <script>
 const $=s=>document.querySelector(s),messages=$('#messages'),history=[];
-let busy=false,dragTarget=null,dragOffset={x:0,y:0};\nconst memoryInfo=detectMemoryTier();
+let busy=false,dragTarget=null,dragOffset={x:0,y:0};
+const memoryInfo=detectMemoryTier();
 const views={
 home:['HOME','Welcome to your JARVIS control center. Select a tool to continue.'],
 assistant:['AI ASSISTANT','Ask questions, create content, learn, or request help with code. Replies are sent to the existing Smart Buwaba /api/chat endpoint.'],
@@ -99,7 +100,7 @@ $('#addPanel').addEventListener('click',()=>{const n=document.querySelectorAll('
 $('#resetPanels').addEventListener('click',()=>{const cards=[...document.querySelectorAll('[data-float]')];cards.forEach((c,i)=>{c.style.left=['5%','auto','30%'][i%3];c.style.right=i%3===1?'5%':'auto';c.style.top=['24%','42%','auto'][i%3];c.style.bottom=i%3===2?'7%':'auto';});cards.slice(3).forEach(c=>c.remove());});
 function makeDraggable(card){card.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=card.getBoundingClientRect();dragTarget=card;dragOffset={x:e.clientX-r.left,y:e.clientY-r.top};card.setPointerCapture(e.pointerId);});card.addEventListener('pointermove',e=>{if(dragTarget!==card)return;const s=$('#arStage').getBoundingClientRect();card.style.left=Math.max(0,Math.min(s.width-card.offsetWidth,e.clientX-s.left-dragOffset.x))+'px';card.style.top=Math.max(0,Math.min(s.height-card.offsetHeight,e.clientY-s.top-dragOffset.y))+'px';card.style.right='auto';card.style.bottom='auto';});card.addEventListener('pointerup',()=>{if(dragTarget===card)dragTarget=null;});card.addEventListener('pointercancel',()=>{if(dragTarget===card)dragTarget=null;});}
 document.querySelectorAll('[data-float]').forEach(makeDraggable);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')showView('home');\napplyMemoryMode();if(e.altKey&&e.key.toLowerCase()==='h')showView('ar');});showView('home');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showView('home');if(e.altKey&&e.key.toLowerCase()==='h')showView('ar');});showView('home');
 
 function detectMemoryTier(){const ram=Number(navigator.deviceMemory||0),cores=Number(navigator.hardwareConcurrency||2);const tier=(ram>0?ram<=2:cores<=2)?'lite':(ram>=8&&cores>=6)?'enhanced':'balanced';return {ram,cores,tier};}
 function applyMemoryMode(){document.documentElement.classList.toggle('low-memory',memoryInfo.tier==='lite');document.documentElement.classList.toggle('high-memory',memoryInfo.tier==='enhanced');const label=memoryInfo.ram?memoryInfo.ram+' GB reported RAM':memoryInfo.cores+' CPU threads detected';const tierText={lite:'Lite mode',balanced:'Balanced mode',enhanced:'Enhanced visual mode'}[memoryInfo.tier];views.settings[1]+='\\n\\nPerformance: '+tierText+' ('+label+'). Visual effects are reduced automatically on low-memory computers.';}
@@ -114,6 +115,7 @@ function voiceDistance(a,b){const tolerances=[65,950,.055,.035];return a.reduce(
 $('#enrollVoice').addEventListener('click',async()=>{const btn=$('#enrollVoice');btn.disabled=true;try{const samples=[];for(let i=1;i<=3;i++){samples.push(await captureVoiceSample('Voice sample '+i+' of 3'));if(i<3)await delay(650);}const mean=samples[0].map((_,i)=>samples.reduce((sum,row)=>sum+row[i],0)/samples.length);localStorage.setItem(OWNER_PROFILE_KEY,JSON.stringify({samples:3,mean,createdAt:Date.now()}));$('#ownerStatus').textContent='Voice profile registered on this device. Try Check my voice.';}catch(e){$('#ownerStatus').textContent='Registration failed: '+(e.message||'microphone unavailable');}finally{btn.disabled=false;}});
 $('#verifyVoice').addEventListener('click',async()=>{const profile=readOwnerProfile();if(!profile){$('#ownerStatus').textContent='Register your voice first.';return;}const btn=$('#verifyVoice');btn.disabled=true;try{const sample=await captureVoiceSample('Voice check'),score=voiceDistance(profile.mean,sample);$('#ownerStatus').textContent=score<1.15?'Voice characteristics are similar to the saved profile.':'Voice did not closely match. Try again in a quiet room.';}catch(e){$('#ownerStatus').textContent='Voice check failed: '+(e.message||'microphone unavailable');}finally{btn.disabled=false;}});
 $('#clearVoice').addEventListener('click',()=>{if(!window.confirm('Clear the voice profile saved on this device?'))return;localStorage.removeItem(OWNER_PROFILE_KEY);updateOwnerStatus();});
-\n</script>
+
+</script>
 
 </body></html>
