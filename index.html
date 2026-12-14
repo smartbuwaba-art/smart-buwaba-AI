@@ -444,7 +444,7 @@ h1 span{background:linear-gradient(90deg,#fff0c1,#ff9b55 45%,#66e8ff);background
   <aside class="sidebar">
     <div class="brand"><div class="logo" aria-label="Smart Buwaba logo">SB</div><div><strong>SMART BUWABA</strong><small>J.A.R.V.I.S · Personal AI</small></div></div>
     <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button><div class="side-label">SAVED CHATS</div><div class="chat-history" id="chatHistory" aria-label="Saved conversations"></div>
-    <div class="side-label">JARVIS SYSTEM</div><button type="button" class="side-link active" id="jarvisNavAssistant">◈ &nbsp; AI Assistant</button><button type="button" class="side-link" id="jarvisNavVoice">◎ &nbsp; Voice Studio</button><button type="button" class="side-link" id="jarvisNavTools">⌘ &nbsp; Smart Tools</button><button type="button" class="side-link" id="jarvisNavDevice">▣ &nbsp; Device Control</button>
+    <div class="side-label">JARVIS SYSTEM</div><button type="button" class="side-link active" id="jarvisNavAssistant">◈ &nbsp; AI Assistant</button><button type="button" class="side-link" id="jarvisNavVoice">◎ &nbsp; Voice Studio</button><button type="button" class="side-link" id="jarvisNavTools">⌘ &nbsp; Smart Tools</button><button type="button" class="side-link" id="jarvisNavDevice">▣ &nbsp; Device Control</button><button type="button" class="side-link" id="jarvisNavHolographic">◎ &nbsp; Holographic Studio</button>
     <div class="profile"><div class="avatar">SB</div><div style="min-width:0;flex:1;overflow-wrap:anywhere">Chat Buwaba<br><small id="profileLabel">Personal AI · Guest</small></div><button class="voice-toggle hidden" id="signOutButton" type="button" style="padding:7px">Sign out</button></div>
   </aside>
   <main class="main">
@@ -692,6 +692,7 @@ $('jarvisVoiceLaunch')?.addEventListener('click',openJarvisVoice);
 $('jarvisDeviceLaunch')?.addEventListener('click',()=>toggleJarvisDevicePanel());
 $('jarvisNavVoice')?.addEventListener('click',openJarvisVoice);
 $('jarvisNavDevice')?.addEventListener('click',()=>toggleJarvisDevicePanel());
+$('jarvisNavHolographic')?.addEventListener('click',()=>{window.location.assign('/jarvis.html');});
 $('jarvisNavAssistant')?.addEventListener('click',()=>{hero.classList.remove('hidden');cards.classList.remove('hidden');toggleJarvisDevicePanel(false);promptBox.focus();});
 $('jarvisNavTools')?.addEventListener('click',()=>{$('jarvisCodeLaunch')?.scrollIntoView({behavior:'smooth',block:'center'});});
 document.querySelectorAll('[data-jarvis-command]').forEach(button=>button.addEventListener('click',async()=>{
