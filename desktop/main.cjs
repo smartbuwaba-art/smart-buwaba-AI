@@ -38,8 +38,7 @@ const appIcon = nativeImage.createFromDataURL("data:image/svg+xml;base64," + Buf
 
 function isTrustedUrl(rawUrl) {
   try {
-    const url = new URL(rawUrl);
-    return url.protocol === "https:" && INTERNAL_HOSTS.has(url.hostname);
+    return new URL(rawUrl).origin === APP_ORIGIN;
   } catch {
     return false;
   }
