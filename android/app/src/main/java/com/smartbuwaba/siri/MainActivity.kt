@@ -85,6 +85,9 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun canOpenApps(): Boolean = true
 
+        @JavascriptInterface
+        fun getPlatform(): String = "android"
+
         // Only opens allow-listed apps or system screens. It never silently places calls or sends messages.
         @JavascriptInterface
         fun openApp(appName: String): Boolean {
