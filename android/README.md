@@ -20,6 +20,10 @@ JARVIS shows a confirmation before each app launch. Phone opens the dial screen 
 
 Microphone permission is requested only when the voice feature asks for it. No camera permission is requested by the camera-free JARVIS desktop studio.
 
+## Owner access
+
+JARVIS Admin Space and native app voice commands require the verified Firebase owner account smartbuwaba@gmail.com. Sign in on the main Chat Buwaba page, verify the email, then open JARVIS to register the local voice profile and PIN.
+
 ## Security and limitations
 
 - The native bridge is available only inside the trusted Smart Buwaba WebView.
