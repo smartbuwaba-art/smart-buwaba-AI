@@ -25,3 +25,9 @@ The native bridge can open Calculator, Notepad, File Explorer, Task Manager, Pai
 JARVIS asks before each app launch. The browser version alone cannot launch local Windows programs; use the packaged companion for that capability.
 
 Voice mode is user-started. The floating shortcut does not listen to the microphone in the background.
+
+## Voice profile and performance
+
+The JARVIS voice page can optionally register three short microphone samples and compare later samples locally on the device. Only a small numeric feature profile is stored in browser storage; raw microphone recordings are not saved. This is an experimental voice similarity feature, not biometric authentication and not a substitute for Windows sign-in or approval prompts.
+
+JARVIS also selects Lite, Balanced, or Enhanced visual mode using browser-reported device memory and CPU thread hints. Low-memory devices reduce interface animations. Browser memory reports are estimates and may not be available on every device.
