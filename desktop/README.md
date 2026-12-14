@@ -26,6 +26,10 @@ JARVIS asks before each app launch. The browser version alone cannot launch loca
 
 Voice mode is user-started. The floating shortcut does not listen to the microphone in the background.
 
+## Owner access
+
+JARVIS Admin Space and app-launch voice commands require the verified Firebase owner account smartbuwaba@gmail.com. Sign in on the main Chat Buwaba page and verify the email before setting up the local voice profile and PIN.
+
 ## Voice profile and performance
 
 The JARVIS voice page can optionally register three short microphone samples and compare later samples locally on the device. Only a small numeric feature profile is stored in browser storage; raw microphone recordings are not saved. This is an experimental voice similarity feature, not biometric authentication and not a substitute for Windows sign-in or approval prompts.
