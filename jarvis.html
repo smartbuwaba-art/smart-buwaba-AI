@@ -189,15 +189,20 @@ function renderAppLauncher(){
  });
 }
 function deviceCommandFromText(text){
- const q=String(text||'').toLowerCase().trim();
- const commands=[
-  {id:'whatsapp',words:['open whatsapp','launch whatsapp','tsegula whatsapp','tsegulani whatsapp']},
-  {id:'phone',words:['open phone','open dialer','make a call','call someone','tsegula foni','tsegulani foni','yimba foni','ndikufuna kuyimba']},
-  {id:'messages',words:['open messages','open sms','tsegula mauthenga','tsegulani mauthenga','lembani sms']},
-  {id:'contacts',words:['open contacts','open contact','tsegula ma contact','tsegulani ma contact']},
-  {id:'calendar',words:['open calendar','tsegula calendar','tsegulani calendar']}
- ];
- for(const item of commands){if(item.words.some(word=>q===word||q.startsWith(word+' ')))return appCatalog.find(app=>app.id===item.id)||null;}
+ const q=String(text||'').toLowerCase().trim().replace(/[.!?]+$/,'');
+ const aliases={
+  whatsapp:['whatsapp'],phone:['phone','dialer','foni','yimba foni'],messages:['messages','sms','mauthenga'],contacts:['contacts','contact','ma contact'],calendar:['calendar','kalendala'],
+  calculator:['calculator','calc'],file_explorer:['files','file manager','file explorer'],settings:['settings','device settings','zokonda'],clock:['clock','alarm','alarms'],wifi_settings:['wifi','wi-fi','wifi settings'],bluetooth_settings:['bluetooth','bluetooth settings'],
+  notepad:['notepad','text editor'],paint:['paint','drawing app'],task_manager:['task manager'],youtube_music:['youtube music'],youtube:['youtube'],spotify:['spotify'],facebook:['facebook'],instagram:['instagram'],google_maps:['google maps','maps'],gmail:['gmail','email'],chrome:['chrome','browser','internet'],play_store:['play store']
+ };
+ const prefixes=['open ','launch ','start ','tsegula ','tsegulani ','nditsegulire ','nditsegulila '];
+ const candidates=[];
+ for(const [id,names] of Object.entries(aliases))for(const name of names)candidates.push({id,name});
+ candidates.sort((a,b)=>b.name.length-a.name.length);
+ for(const item of candidates){
+  const forms=[item.name,...prefixes.map(prefix=>prefix+item.name)];
+  if(forms.some(form=>q===form||q.startsWith(form+' ')))return appCatalog.find(app=>app.id===item.id)||null;
+ }
  return null;
 }
 async function launchApprovedApp(app){
