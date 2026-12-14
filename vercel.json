@@ -9,6 +9,15 @@
     },
     "api/search.js": {
       "maxDuration": 20
+    },
+    "api/chat.js": {
+      "maxDuration": 60
+    },
+    "api/speech.js": {
+      "maxDuration": 60
+    },
+    "api/live-token.js": {
+      "maxDuration": 20
     }
   }
 }
