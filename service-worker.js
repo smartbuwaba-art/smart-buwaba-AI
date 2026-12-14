@@ -1,4 +1,4 @@
-const CACHE_NAME = "chat-buwaba-shell-v26";
+const CACHE_NAME = "chat-buwaba-shell-v27";
 const APP_SHELL = ["/", "/index.html", "/jarvis.html", "/manifest.json", "/icons/smart-buwaba-192.svg", "/icons/smart-buwaba-512.svg"];
 
 self.addEventListener("install", event => {
