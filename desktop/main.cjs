@@ -32,7 +32,6 @@ const WINDOWS_COMMANDS = Object.freeze({
 let assistantWindow = null;
 let bubbleWindow = null;
 let tray = null;
-let isQuitting = false;
 
 const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8df7c2"/><stop offset="1" stop-color="#80e8ff"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g)"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="36" font-weight="900" text-anchor="middle" fill="#08131c">B</text></svg>';
 const appIcon = nativeImage.createFromDataURL("data:image/svg+xml;base64," + Buffer.from(iconSvg).toString("base64"));
@@ -173,7 +172,7 @@ function createTray() {
     { label: "Show floating B", click: () => { if (!bubbleWindow) bubbleWindow = createBubbleWindow(); else bubbleWindow.show(); } },
     { label: "Hide floating B", click: () => bubbleWindow?.hide() },
     { type: "separator" },
-    { label: "Quit", click: () => { isQuitting = true; app.quit(); } }
+    { label: "Quit", click: () => app.quit() }
   ]));
   tray.on("double-click", openAssistant);
 }
@@ -210,7 +209,3 @@ app.whenReady().then(() => {
   app.on("activate", () => openAssistant());
 });
 
-app.on("before-quit", () => { isQuitting = true; });
-app.on("window-all-closed", event => {
-  if (!isQuitting && process.platform !== "darwin") event.preventDefault?.();
-});
