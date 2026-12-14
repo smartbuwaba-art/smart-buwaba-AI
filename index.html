@@ -344,6 +344,44 @@ h1 span{background:linear-gradient(90deg,#a6ed8f,#70d66b);background-clip:text;c
 }
 @media(max-width:380px){.card{padding:9px}.card strong{font-size:10px}}
 
+
+/* JARVIS / Iron-inspired command-center skin: original Smart Buwaba artwork */
+:root{--bg:#05080d;--panel:#0b111b;--panel2:#111b29;--green:#ffbf55;--cyan:#56dfff;--muted:#a8b8c9;--line:#34465a}
+body{background:radial-gradient(ellipse at 50% -18%,#17364a 0,transparent 52%),#05080d;color:#f1f7ff}
+.sidebar{background:linear-gradient(180deg,#0b111b,#05080d);border-color:#263b50}
+.logo{background:linear-gradient(145deg,#ffe29a,#d64b36 58%,#571b22);color:#fff;border:1px solid #ffcf72;box-shadow:0 0 24px #ff8c3b55}
+.brand small,.side-label{color:#8eb5c8}
+.new-chat{background:linear-gradient(110deg,#8b302b,#321a24);color:#fff0d5;border-color:#bd704b}
+.side-link.active,.history-item.active,.history-item:hover{background:#182b3b;border-color:#3d718b;color:#7ee9ff}
+.main{background:transparent}.topbar{background:#060d15ed;border-color:#284055}
+.topbar>strong{letter-spacing:1.1px;color:#dff7ff}.status{color:#79e6ff}
+.voice-toggle,.language-select{background:#0d1b29;border-color:#35556a;color:#e7f8ff}
+.hero{padding-top:18px}.welcome-robot{height:clamp(160px,25vh,225px)}
+.robot-glow{width:190px;height:145px;background:#39cfff55;filter:blur(46px)}
+.robot-face{position:relative;width:128px;height:150px;border-radius:46% 46% 38% 38%;font-size:0;letter-spacing:0;color:transparent;background:linear-gradient(135deg,#ffdc83 0%,#b93b32 22%,#6d1e2a 48%,#d14d35 68%,#f5b85c 100%);border:2px solid #ffd27a;clip-path:polygon(18% 0,82% 0,100% 24%,91% 77%,70% 100%,30% 100%,9% 77%,0 24%);box-shadow:inset 0 0 22px #ffe29b88,0 0 28px #4adfff66;filter:drop-shadow(0 0 16px #35cfff66);animation:robotFloat 3.8s ease-in-out infinite}
+.robot-face:before{content:"";position:absolute;left:17%;right:17%;top:40%;height:13%;background:linear-gradient(90deg,transparent,#a7f6ff 15%,#efffff 50%,#a7f6ff 85%,transparent);box-shadow:0 0 16px #4be7ff;clip-path:polygon(0 0,100% 0,83% 100%,17% 100%)}
+.robot-face:after{content:"SB";position:absolute;left:0;right:0;bottom:15%;text-align:center;font-size:16px;font-weight:950;letter-spacing:4px;color:#ffe2a4;text-shadow:0 0 9px #ffae45}
+.robot-spark{color:#ffe08a;text-shadow:0 0 16px #52dfff}
+.hero .eyebrow{color:#7de7ff;letter-spacing:2.5px}
+h1 span{background:linear-gradient(90deg,#fff0c1,#ff9b55 45%,#66e8ff);background-clip:text;color:transparent}
+.subtitle{color:#b9cad8}
+.cards{gap:11px;margin:20px 0}
+.card{border:1px solid #2d4c61;background:linear-gradient(145deg,#111e2b,#090f18);box-shadow:inset 0 0 18px #43dfff08,0 8px 25px #0003}
+.card:hover{background:linear-gradient(145deg,#183248,#101722);border-color:#63dfff;box-shadow:0 0 18px #3ccfff22}
+.card .symbol{color:#67e6ff}.card strong{color:#f4f8ff}.card small{color:#a9bece}
+.message.ai{background:#0d1925;border-color:#2c4a60}.message.user{background:#182c3b;border-color:#3c718b}.message-label{color:#76e8ff}
+.composer-wrap{background:linear-gradient(transparent,#05080d 22%)}
+.composer{background:#0b1621;border:1px solid #35556a}.composer:focus-within{border-color:#5ddfff;box-shadow:0 0 0 2px #5ddfff22}
+.composer textarea::placeholder{color:#91a8b9}.icon-btn{background:#142636;border-color:#34566b;color:#eaf8ff}
+.icon-btn.send,.icon-btn.mic{background:linear-gradient(130deg,#ffcf75,#ff754f);color:#1a1010;border:0}
+.app-action{background:#102231;border-color:#35576d;color:#d9f7ff}.app-action:hover{border-color:#65e4ff}
+.entry-card{background:linear-gradient(150deg,#111e2b,#070c14);border-color:#3b596d}.lamp-screen{background:radial-gradient(ellipse at 50% 20%,#17384d 0,transparent 45%),#05080d}.entry-title span{color:#6ce5ff}.pull-button,.primary{background:linear-gradient(110deg,#ffe09a,#ff8c5b);color:#1b1110}
+.jarvis-panel{margin:0 0 24px;padding:16px;border:1px solid #355a70;border-radius:18px;background:linear-gradient(145deg,#0d1b28,#080f18);box-shadow:inset 0 0 24px #4ddfff08}
+.jarvis-panel[hidden]{display:none!important}.jarvis-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.jarvis-panel-head strong{font-size:12px;letter-spacing:1.5px;color:#bcefff}.jarvis-panel-head small{font-size:9px;color:#8baabd;letter-spacing:1px}
+.jarvis-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.jarvis-shortcuts button{min-height:42px;border:1px solid #31556b;border-radius:11px;background:#102333;color:#e7f8ff;font-size:11px;font-weight:700}.jarvis-shortcuts button:hover{border-color:#62dfff;background:#173247}.jarvis-note{font-size:10px;line-height:1.6;color:#91a9ba;margin:12px 0 0}
+.jarvis-pulse{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#66eaff;box-shadow:0 0 12px #66eaff}
+@media(max-width:680px){.sidebar{background:#070e17f7;border-color:#29485d}.brand .logo{width:42px;height:42px}.topbar{background:#050b12f2}.content{padding:12px 13px 16px}.hero{padding:7px 0 4px}.welcome-robot{height:clamp(145px,22vh,190px)}.robot-face{width:104px;height:125px}.cards{margin:14px 0;gap:8px}.card{min-height:64px;padding:10px;border-radius:14px}.card strong{font-size:11px}.composer-wrap{background:linear-gradient(180deg,transparent,#05080d 12%)}.jarvis-panel{padding:12px;margin-bottom:18px}.jarvis-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar>strong{font-size:12px}}
+@media(max-width:380px){.jarvis-shortcuts button{font-size:10px}.robot-face{width:92px;height:112px}}
 </style>
 </head>
 <body>
@@ -403,19 +441,19 @@ h1 span{background:linear-gradient(90deg,#a6ed8f,#70d66b);background-clip:text;c
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="app" id="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo" aria-label="Smart Buwaba logo">SB</div><div><strong>Chat Buwaba</strong><small>Personal Intelligence</small></div></div>
+    <div class="brand"><div class="logo" aria-label="Smart Buwaba logo">SB</div><div><strong>SMART BUWABA</strong><small>J.A.R.V.I.S · Personal AI</small></div></div>
     <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button><div class="side-label">SAVED CHATS</div><div class="chat-history" id="chatHistory" aria-label="Saved conversations"></div>
-    <div class="side-label">WORKSPACE</div><div class="side-link active">◈ &nbsp; AI Assistant</div><div class="side-link">◎ &nbsp; Voice Studio</div><div class="side-link">⌘ &nbsp; Smart tools</div>
+    <div class="side-label">JARVIS SYSTEM</div><button type="button" class="side-link active" id="jarvisNavAssistant">◈ &nbsp; AI Assistant</button><button type="button" class="side-link" id="jarvisNavVoice">◎ &nbsp; Voice Studio</button><button type="button" class="side-link" id="jarvisNavTools">⌘ &nbsp; Smart Tools</button><button type="button" class="side-link" id="jarvisNavDevice">▣ &nbsp; Device Control</button>
     <div class="profile"><div class="avatar">SB</div><div style="min-width:0;flex:1;overflow-wrap:anywhere">Chat Buwaba<br><small id="profileLabel">Personal AI · Guest</small></div><button class="voice-toggle hidden" id="signOutButton" type="button" style="padding:7px">Sign out</button></div>
   </aside>
   <main class="main">
-    <header class="topbar"><strong>Chat Buwaba AI</strong><div class="top-actions"><span class="status" id="connectionStatus">READY</span><select class="language-select" id="voiceLanguage" aria-label="Voice language"><option value="ny-MW" selected>Chichewa</option><option value="auto">Auto voice</option><option value="en-US">English</option><option value="sw-KE">Kiswahili</option></select><button class="voice-toggle" id="voiceStudioButton" type="button">🎙 Talk</button><button class="voice-toggle" id="bMenuButton" type="button" aria-expanded="false" aria-controls="bMenu">B ▾</button><button class="voice-toggle" id="floatingButton" type="button" aria-pressed="false">⭕ Floating B: Off</button><button class="voice-toggle" id="voiceToggle" type="button" aria-pressed="true">🔊 Voice on</button></div></header>
+    <header class="topbar"><strong>SMART BUWABA // J.A.R.V.I.S</strong><div class="top-actions"><span class="status" id="connectionStatus">READY</span><select class="language-select" id="voiceLanguage" aria-label="Voice language"><option value="ny-MW" selected>Chichewa</option><option value="auto">Auto voice</option><option value="en-US">English</option><option value="sw-KE">Kiswahili</option></select><button class="voice-toggle" id="voiceStudioButton" type="button">🎙 Talk</button><button class="voice-toggle" id="bMenuButton" type="button" aria-expanded="false" aria-controls="bMenu">B ▾</button><button class="voice-toggle" id="floatingButton" type="button" aria-pressed="false">⭕ Floating B: Off</button><button class="voice-toggle" id="voiceToggle" type="button" aria-pressed="true">🔊 Voice on</button></div></header>
     <section class="content">
       <div class="hero" id="hero">
         <div class="welcome-robot"><span class="robot-glow"></span><div class="robot-face" aria-label="Smart Buwaba">SB</div><span class="robot-spark">✦</span></div>
-        <div class="eyebrow">✦ YOUR SMART AI ASSISTANT ✦</div>
-        <h1>Chat <span>Buwaba AI</span></h1>
-        <p class="subtitle">Ask • Chat • Learn • Create<br>I am your Smart AI Assistant. How can I help you today? 😊</p>
+        <div class="eyebrow">✦ J.A.R.V.I.S PERSONAL COMMAND CENTER ✦</div>
+        <h1>HELLO, <span>BUWABA</span></h1>
+        <p class="subtitle">Your AI manager is online.<br>Ask, create, learn, code, and control supported phone features.</p>
         <div class="app-actions" aria-label="Get Chat Buwaba"><button class="app-action" id="installAppButtonTop" type="button">⬇ Install app</button><button class="app-action" id="shareAppButtonTop" type="button">↗ Share app</button></div>
       </div>
       <div class="cards" id="cards" aria-label="Quick actions">
@@ -425,7 +463,23 @@ h1 span{background:linear-gradient(90deg,#a6ed8f,#70d66b);background-clip:text;c
         <button class="card quick-card" data-prompt="Help me create an image about: "><div class="symbol">▧</div><strong>Make Image</strong></button>
         <button class="card quick-card" data-prompt="Help me learn English. Start with a simple lesson: "><div class="symbol">▶</div><strong>Watch & Learn</strong></button>
         <button class="card quick-card" id="voiceCard"><div class="symbol">🎓</div><strong>Learn English by Voice</strong></button>
+        <button class="card quick-card" id="jarvisVoiceLaunch"><div class="symbol">◉</div><strong>JARVIS Voice Manager</strong></button>
+        <button class="card quick-card" id="jarvisCodeLaunch" data-prompt="Act as my JARVIS coding assistant. Help me write, understand, and safely debug code. My request: "><div class="symbol">⌘</div><strong>Code Studio</strong></button>
+        <button class="card quick-card" id="jarvisCreativeLaunch" data-prompt="Act as my JARVIS Creative Studio. Help me plan and create something original: "><div class="symbol">✧</div><strong>Creative Studio</strong></button>
+        <button class="card quick-card" id="jarvisDeviceLaunch"><div class="symbol">▣</div><strong>Device Control</strong></button>
       </div>
+      <section class="jarvis-panel" id="jarvisPanel" hidden aria-label="JARVIS device shortcuts">
+        <div class="jarvis-panel-head"><strong><span class="jarvis-pulse"></span>DEVICE COMMAND CENTER</strong><small>ANDROID BRIDGE REQUIRED</small></div>
+        <div class="jarvis-shortcuts">
+          <button type="button" data-jarvis-command="open WhatsApp">WhatsApp</button>
+          <button type="button" data-jarvis-command="open YouTube">YouTube</button>
+          <button type="button" data-jarvis-command="open camera">Camera</button>
+          <button type="button" data-jarvis-command="open settings">Phone Settings</button>
+          <button type="button" data-jarvis-command="open calculator">Calculator</button>
+          <button type="button" data-jarvis-command="open Spotify">Spotify</button>
+        </div>
+        <p class="jarvis-note">Some commands need the Smart Buwaba Android app and the correct permissions. A normal browser cannot control every phone feature or listen for a wake phrase in the background.</p>
+      </section>
       <div class="messages" id="messages" aria-live="polite"></div>
     </section>
     <footer class="composer-wrap"><form class="composer" id="chatForm"><button class="icon-btn mic" id="mic" type="button" aria-label="Use microphone" title="Speak">♩</button><button class="icon-btn image-btn" id="imageButton" type="button" aria-label="Generate image" title="Pangani chithunzi">▧</button><button class="icon-btn" id="searchButton" type="button" aria-label="Search music, videos or people" title="Fufuzani pa intaneti">⌕</button><textarea id="prompt" rows="1" placeholder="Message Chat Buwaba..." aria-label="Message Chat Buwaba"></textarea><button class="icon-btn send" id="sendButton" type="submit" aria-label="Send message">↑</button></form><div class="footnote">Chat Buwaba AI · BUILT FOR YOUR WORLD<div class="app-actions" aria-label="Install or share Chat Buwaba"><button class="app-action" id="installAppButton" type="button">⬇ Install app</button><button class="app-action" id="shareAppButton" type="button">↗ Share app</button></div></div></footer>
@@ -624,7 +678,27 @@ $('guestButton').addEventListener('click',()=>{$('lampScreen').classList.add('hi
 function suggest(text){promptBox.value=text;promptBox.focus()}
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>suggest(b.dataset.prompt)));
 function newChat(){currentConversationId=null;messages.innerHTML='';hero.classList.remove('hidden');cards.classList.remove('hidden');promptBox.value='';renderSavedChats();promptBox.focus()}
+
 $('newChat').addEventListener('click',newChat);
+function openJarvisVoice(){ $('voiceStudioButton')?.click(); }
+function toggleJarvisDevicePanel(force){
+ const panel=$('jarvisPanel');if(!panel)return;
+ const open=typeof force==='boolean'?force:panel.hidden;
+ panel.hidden=!open;
+ if(open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('jarvisVoiceLaunch')?.addEventListener('click',openJarvisVoice);
+$('jarvisDeviceLaunch')?.addEventListener('click',()=>toggleJarvisDevicePanel());
+$('jarvisNavVoice')?.addEventListener('click',openJarvisVoice);
+$('jarvisNavDevice')?.addEventListener('click',()=>toggleJarvisDevicePanel());
+$('jarvisNavAssistant')?.addEventListener('click',()=>{hero.classList.remove('hidden');cards.classList.remove('hidden');toggleJarvisDevicePanel(false);promptBox.focus();});
+$('jarvisNavTools')?.addEventListener('click',()=>{$('jarvisCodeLaunch')?.scrollIntoView({behavior:'smooth',block:'center'});});
+document.querySelectorAll('[data-jarvis-command]').forEach(button=>button.addEventListener('click',async()=>{
+ const command=button.dataset.jarvisCommand;
+ const handled=await window.executeSmartBuwabaVoiceCommand?.(command);
+ if(!handled)showToast('Lamulo limeneli likufuna Smart Buwaba Android app kapena silikupezeka pa chipangizochi.','error');
+}));
+
 function addMessage(text,who,options={}){if(!options.restore&&(who==='user'||who==='ai')){const conv=ensureConversation(who==='user'?text:'New conversation');if(who==='user'&&(!conv.messages||conv.messages.length===0))conv.title=text.trim().slice(0,42);conv.messages=conv.messages||[];conv.messages.push({text,who,speakable:!!options.speakable});conv.updatedAt=Date.now();persistConversations()}const item=document.createElement('div');item.className='message '+who;if(who==='ai'){const label=document.createElement('div');label.className='message-label';label.textContent='✳ Chat Buwaba';item.appendChild(label)}const content=document.createElement('div');content.textContent=text;item.appendChild(content);if(who==='ai'&&options.speakable){const tools=document.createElement('div');tools.className='message-tools';const speak=document.createElement('button');speak.type='button';speak.className='tiny-btn';speak.textContent='🔊 Speak';speak.addEventListener('click',()=>speakText(text));tools.appendChild(speak);const copy=document.createElement('button');copy.type='button';copy.className='tiny-btn';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);showToast('Answer copied.')}catch(e){showToast('Copy is not available in this browser.','error')}});tools.appendChild(copy);item.appendChild(tools)}messages.appendChild(item);item.scrollIntoView({behavior:'smooth',block:'nearest'});return item}
 function addTyping(){const item=document.createElement('div');item.className='message ai';item.id='typingMessage';const label=document.createElement('div');label.className='message-label';label.textContent='✳ Chat Buwaba';item.appendChild(label);const dots=document.createElement('div');dots.className='typing';dots.innerHTML='<i></i><i></i><i></i><span class="muted" style="margin-left:6px;font-size:11px">Thinking…</span>';item.appendChild(dots);messages.appendChild(item);item.scrollIntoView({behavior:'smooth',block:'nearest'});return item}
 async function requestSmartBuwabaAI(message){
