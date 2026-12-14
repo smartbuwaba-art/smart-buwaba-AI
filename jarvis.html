@@ -72,7 +72,9 @@ body{background-image:radial-gradient(ellipse at 50% 5%,#103b55 0,transparent 42
 @media(prefers-reduced-motion:reduce){.ring-a,.ring-b,.ring-c,.reactor-sweep,.reactor-core{animation:none!important}}
 .low-memory .reactor-core{animation:none!important;box-shadow:0 0 18px #43dfff,inset 0 0 18px #d4ffff44}
 
-#assistantPanel.visitor-voice #messages,#assistantPanel.visitor-voice #chatForm,#assistantPanel.visitor-voice>.status{display:none}
+#assistantPanel.visitor-voice #messages,#assistantPanel.visitor-voice #chatForm input,#assistantPanel.visitor-voice #chatForm button[type=submit],#assistantPanel.visitor-voice>.status{display:none}
+#assistantPanel.visitor-voice #chatForm{display:flex;justify-content:flex-end}
+#assistantPanel.visitor-voice #chatForm #micBtn{display:inline-flex}
 </style></head>
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="logo">SB</div><div><b>SMART BUWABA</b><small>PERSONAL AI SYSTEM</small></div></div><button class="newchat" id="newChat">＋ New conversation</button><div class="navlabel">JARVIS SYSTEM</div><nav class="nav" id="nav"><button class="active" data-view="home">⌂ Home</button><button data-view="assistant">◉ Assistant</button><button data-view="voice">♫ Voice</button><button data-view="ar">◎ AR Studio</button><button data-view="apps">▣ Apps</button><button data-view="device">▣ Device</button><button data-view="settings">⚙ Settings</button><button data-view="admin" id="adminNav" hidden>◆ Admin Space</button></nav><div class="profile"><div class="avatar">SB</div><div><b>Smart Buwaba</b><small>Personal AI system</small></div></div></aside>
@@ -206,7 +208,34 @@ const VISITOR_NAME_KEY='smart-buwaba-visitor-name-v1';
 function saveVisitorNote(text){try{const log=JSON.parse(localStorage.getItem(VISITOR_LOG_KEY)||'[]');log.push({text:String(text).slice(0,500),time:Date.now()});localStorage.setItem(VISITOR_LOG_KEY,JSON.stringify(log.slice(-30)));}catch{}}
 function askVisitorIdentity(){let name='';try{name=(sessionStorage.getItem(VISITOR_NAME_KEY)||'').trim();}catch{}if(name)return name;const answer=window.prompt('JARVIS: Pepani, ndinu ndani? Lembani dzina lanu. (Who are you?)');name=String(answer||'').trim().replace(/[<>]/g,'').slice(0,50)||'Visitor (name not shared)';try{sessionStorage.setItem(VISITOR_NAME_KEY,name);}catch{}saveVisitorNote('Visitor identified as: '+name);return name;}
 function logVisitorActivity(message){const name=askVisitorIdentity();saveVisitorNote(name+': '+String(message||'').slice(0,400));return name;}
-function runGuestVisualCommand(command){const q=String(command||'').toLowerCase();if(/\b(add|create|make|new)\b.*\b(panel|hologram|window)\b/.test(q)){ $('#addPanel').click();return 'Ndayika hologram panel yatsopano.';}if(/\b(reset|restore)\b.*\b(panel|layout|screen|hologram)\b/.test(q)){ $('#resetPanels').click();return 'Nabwezeretsa ma hologram panels pa malo awo oyamba.';}if(/\b(hide|remove|delete|close)\b.*\b(last|extra|new)\b.*\b(panel|hologram)\b/.test(q)){const cards=[...document.querySelectorAll('[data-float]')];if(cards.length>3){cards[cards.length-1].remove();return 'Ndachotsa panel yomaliza.';}return 'Palibe panel yowonjezera yoti ndichotse.';}if(/\b(move|shift)\b.*\b(left|right|up|down)\b/.test(q)){const card=[...document.querySelectorAll('[data-float]')].at(-1);if(!card)return 'Palibe panel yomwe ilipo.';const r=$('#arStage').getBoundingClientRect(),x=parseFloat(card.style.left)||card.offsetLeft,y=parseFloat(card.style.top)||card.offsetTop,dir=q.match(/\b(left|right|up|down)\b/)[1],step=35;card.style.left=Math.max(0,Math.min(r.width-card.offsetWidth,x+(dir==='left'?-step:dir==='right'?step:0)))+'px';card.style.top=Math.max(0,Math.min(r.height-card.offsetHeight,y+(dir==='up'?-step:dir==='down'?step:0)))+'px';return 'Ndasuntha panel '+dir+'.';}if(/\b(open|show|start)\b.*\b(ar|studio|hologram|visual)\b/.test(q)){showView('ar');return 'AR Studio yatsegulidwa.';}return null;}
+function runGuestVisualCommand(command){
+ const q=String(command||'').toLowerCase();
+ if((/\b(add|create|make|new|onjezera|onjezani|panga|pangani)\b.*\b(panel|hologram|window)\b/.test(q))||(/\b(panel|hologram)\b.*\b(yatsopano|watsopano)\b/.test(q))){
+  $('#addPanel').click();return 'Ndayika hologram panel yatsopano.';
+ }
+ if(/\b(reset|restore|bwezeretsa|bwezeretsani|yambitsanso)\b.*\b(panel|layout|screen|hologram|maonekedwe)\b/.test(q)){
+  $('#resetPanels').click();return 'Nabwezeretsa ma hologram panels pa malo awo oyamba.';
+ }
+ if(/\b(hide|remove|delete|close|chotsa|chotsani|bisani|tseka|tsekani)\b/.test(q)&&/\b(panel|hologram)\b/.test(q)){
+  const cards=[...document.querySelectorAll('[data-float]')];
+  if(cards.length>3){cards[cards.length-1].remove();return 'Ndachotsa panel yomaliza.';}
+  return 'Palibe panel yowonjezera yoti ndichotse.';
+ }
+ if(/\b(move|shift|suntha|sunthani)\b.*\b(left|right|up|down|kumanzere|kumanja|mmwamba|pansi)\b/.test(q)){
+  const card=[...document.querySelectorAll('[data-float]')].at(-1);
+  if(!card)return 'Palibe panel yomwe ilipo.';
+  const r=$('#arStage').getBoundingClientRect(),x=parseFloat(card.style.left)||card.offsetLeft,y=parseFloat(card.style.top)||card.offsetTop;
+  const raw=q.match(/\b(left|right|up|down|kumanzere|kumanja|mmwamba|pansi)\b/)[1];
+  const dir=({kumanzere:'left',kumanja:'right',mmwamba:'up',pansi:'down'})[raw]||raw,step=35;
+  card.style.left=Math.max(0,Math.min(r.width-card.offsetWidth,x+(dir==='left'?-step:dir==='right'?step:0)))+'px';
+  card.style.top=Math.max(0,Math.min(r.height-card.offsetHeight,y+(dir==='up'?-step:dir==='down'?step:0)))+'px';
+  return 'Ndasuntha panel '+raw+'.';
+ }
+ if(/\b(open|show|start|tsegula|tsegulani|onetsa|yambitsa)\b.*\b(ar|studio|hologram|visual|maonekedwe)\b/.test(q)){
+  showView('ar');return 'AR Studio yatsegulidwa.';
+ }
+ return null;
+}
 async function requireOwnerAccount(){
   try {
     if (window.jarvisAuthState) await window.jarvisAuthState;
