@@ -1,5 +1,5 @@
-const CACHE_NAME = "chat-buwaba-shell-v24";
-const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icons/smart-buwaba-192.svg", "/icons/smart-buwaba-512.svg"];
+const CACHE_NAME = "chat-buwaba-shell-v25";
+const APP_SHELL = ["/", "/index.html", "/jarvis.html", "/manifest.json", "/icons/smart-buwaba-192.svg", "/icons/smart-buwaba-512.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -35,7 +35,7 @@ self.addEventListener("fetch", event => {
         caches.open(CACHE_NAME).then(cache => cache.put("/index.html", copy));
         return response;
       }).catch(async () => {
-        return (await caches.match("/index.html")) || (await caches.match("/"));
+        return (await caches.match(url.pathname)) || (await caches.match("/index.html")) || (await caches.match("/"));
       })
     );
   }
