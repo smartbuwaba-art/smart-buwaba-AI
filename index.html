@@ -1319,6 +1319,9 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
   }
 
   async function runSpokenAppCommand(value) {
+    let ownerSessionValid = false;
+    try { const session = JSON.parse(localStorage.getItem('smart-buwaba-owner-session-v1') || 'null'); ownerSessionValid = !!(session && Number(session.expiresAt) > Date.now()); if (!ownerSessionValid) localStorage.removeItem('smart-buwaba-owner-session-v1'); } catch (e) { ownerSessionValid = false; }
+    if (!ownerSessionValid) { showToast('Visitor Mode: app launching is reserved for the owner. Open JARVIS Admin Space and verify voice + PIN first.', 'error'); return true; }
     const typeCommand = normalizeVoiceCommandText(value).match(/^(?:lemba|lembani|andika|write|type)(?:\s+kuti)?\s+(.+)$/i);
     if (typeCommand && typeof window.typeSmartBuwabaText === 'function') return window.typeSmartBuwabaText(typeCommand[1]);
     const destination = findSpokenAppCommand(value);
