@@ -216,12 +216,12 @@ async function launchApprovedApp(app){
 let pendingCommunication=null;
 function parseCommunicationCommand(raw){
  const q=String(raw||'').trim();
- let m=q.match(/^(?:call|phone|dial|imba|imbira|yimba|yimbira|ndiyimbire)\\s+(\\+?[0-9][0-9 ()-]{5,18})[.!]?$/i);
- if(m){const number=m[1].replace(/[ ()-]/g,'');if(number.replace(/\\D/g,'').length>=7&&number.replace(/\\D/g,'').length<=15)return {kind:'call',number};}
- m=q.match(/^(?:send\\s+(?:an?\\s+)?sms\\s+to|sms\\s+to|tumiza\\s+sms\\s+kwa|tumizani\\s+sms\\s+kwa)\\s*(\\+?[0-9][0-9 ()-]{5,18})\\s+(?:saying|that|kuti)\\s+(.+)$/i);
- if(m){const number=m[1].replace(/[ ()-]/g,'');if(number.replace(/\\D/g,'').length>=7&&number.replace(/\\D/g,'').length<=15)return {kind:'sms',number,message:m[2].trim()};}
- m=q.match(/^(?:send\\s+(?:a\\s+)?whatsapp\\s+to|whatsapp\\s+to|tumiza\\s+whatsapp\\s+kwa|tumizani\\s+whatsapp\\s+kwa)\\s*(\\+?[0-9][0-9 ()-]{5,18})\\s+(?:saying|that|kuti)\\s+(.+)$/i);
- if(m){let number=m[1].replace(/[ ()-]/g,'').replace(/^\\+/,'');if(number.startsWith('0'))number='265'+number.slice(1);if(number.replace(/\\D/g,'').length>=7&&number.replace(/\\D/g,'').length<=15)return {kind:'whatsapp',number,message:m[2].trim()};}
+ let m=q.match(/^(?:call|phone|dial|imba|imbira|yimba|yimbira|ndiyimbire)\s+(\+?[0-9][0-9 ()-]{5,18})[.!]?$/i);
+ if(m){const number=m[1].replace(/[ ()-]/g,'');if(number.replace(/\D/g,'').length>=7&&number.replace(/\D/g,'').length<=15)return {kind:'call',number};}
+ m=q.match(/^(?:send\s+(?:an?\s+)?sms\s+to|sms\s+to|tumiza\s+sms\s+kwa|tumizani\s+sms\s+kwa)\s*(\+?[0-9][0-9 ()-]{5,18})\s+(?:saying|that|kuti)\s+(.+)$/i);
+ if(m){const number=m[1].replace(/[ ()-]/g,'');if(number.replace(/\D/g,'').length>=7&&number.replace(/\D/g,'').length<=15)return {kind:'sms',number,message:m[2].trim()};}
+ m=q.match(/^(?:send\s+(?:a\s+)?whatsapp\s+to|whatsapp\s+to|tumiza\s+whatsapp\s+kwa|tumizani\s+whatsapp\s+kwa)\s*(\+?[0-9][0-9 ()-]{5,18})\s+(?:saying|that|kuti)\s+(.+)$/i);
+ if(m){let number=m[1].replace(/[ ()-]/g,'').replace(/^\+/,'');if(number.startsWith('0'))number='265'+number.slice(1);if(number.replace(/\D/g,'').length>=7&&number.replace(/\D/g,'').length<=15)return {kind:'whatsapp',number,message:m[2].trim()};}
  return null;
 }
 function showCommunicationDraft(draft){
