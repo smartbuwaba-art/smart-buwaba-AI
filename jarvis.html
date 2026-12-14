@@ -279,7 +279,46 @@ function friendlyError(code){const map={GEMINI_API_KEY_MISSING:'Server is missin
 async function askJarvis(message){if(busy)return;busy=true;const send=$('#chatForm').querySelector('button[type=submit]');send.disabled=true;$('#notice').textContent='JARVIS is thinking…';const pending=addMessage('Processing…');try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(-8)}),cache:'no-store'});const data=await res.json().catch(()=>({}));if(!res.ok||!data.reply)throw new Error(data.error||('HTTP_'+res.status));pending.textContent=data.reply;history.push({role:'user',content:message},{role:'assistant',content:data.reply});$('#notice').textContent='JARVIS replied.';}catch(err){pending.textContent=friendlyError(err.message);$('#notice').textContent='AI service did not respond.';}finally{busy=false;send.disabled=false;}}
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#chatInput').value.trim();if(!t||busy)return;addMessage(t,'user');$('#chatInput').value='';if(!ownerSession){logVisitorActivity('typed: '+t);const result=runGuestVisualCommand(t);addMessage(result||'Visitor Mode: ndingathe kulamulira ma hologram ndi ma visual okha. Yesani: “add panel”, “move panel left”, kapena “reset panels”.');showView('ar');return;}const deviceCommand=deviceCommandFromText(t);if(deviceCommand){launchApprovedApp(deviceCommand);addMessage('Ndikupempha chilolezo chotsegula '+deviceCommand.label+'.');return;}askJarvis(t);});
 $('#newChat').addEventListener('click',()=>{messages.innerHTML='';history.length=0;addMessage('New conversation started. How can I help?');showView('assistant');});
-$('#micBtn').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#notice').textContent='Speech recognition is not available in this browser. Try Chrome and allow microphone access.';return;}const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.onstart=()=>$('#notice').textContent='Listening…';rec.onerror=()=>$('#notice').textContent='Microphone unavailable. Check browser permissions.';rec.onresult=async e=>{const spoken=e.results[0][0].transcript;$('#chatInput').value=spoken;const profile=readOwnerProfile();if(!profile){ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');logVisitorActivity('voice command: '+spoken);const result=runGuestVisualCommand(spoken);addMessage(result||'Visitor Mode: mawu anu sali lamulo la hologram. Mutha kunena add panel, move panel left, kapena reset panels.');showView('ar');return;}$('#notice').textContent='Checking speaker…';try{const sample=await captureVoiceSample('Speaker check');const match=voiceDistance(profile.mean,sample)<1.15;if(match){ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');$('#notice').textContent='Voice match detected. Admin PIN required.';const unlocked=await verifyOwnerPin();if(unlocked){addMessage('Welcome back, Muhammad Allie.');reportVisitorNotes();if(spoken.trim()){addMessage(spoken,'user');const deviceCommand=deviceCommandFromText(spoken);if(deviceCommand){launchApprovedApp(deviceCommand);addMessage('Ndikupempha chilolezo chotsegula '+deviceCommand.label+'.');}else askJarvis(spoken);}}else{saveVisitorNote('Voice matched but Admin PIN was not accepted.');}}else{ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');logVisitorActivity('unverified voice command: '+spoken);$('#notice').textContent='Speaker not verified. Visitor visual controls only.';const result=runGuestVisualCommand(spoken);addMessage(result||'JARVIS: Visitor Mode imangolola kulamulira ma hologram. Yesani add panel, move panel left, kapena reset panels.');showView('ar');}}catch(err){logVisitorActivity('voice command could not be verified: '+spoken);$('#notice').textContent='Could not verify speaker. Visitor visual controls only.';addMessage('JARVIS: Voice sinatsimikizidwe. Mutha kulamulira ma hologram okha.');showView('ar');}};rec.start();});
+async function processSpokenCommand(spoken){
+ $('#chatInput').value=spoken;
+ const profile=readOwnerProfile();
+ if(!profile){ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');logVisitorActivity('voice command: '+spoken);const result=runGuestVisualCommand(spoken);addMessage(result||'Visitor Mode: mawu anu sali lamulo la hologram. Mutha kunena add panel, move panel left, kapena reset panels.');showView('ar');return;}
+ $('#notice').textContent='Checking speaker…';
+ try{
+  const sample=await captureVoiceSample('Speaker check');
+  const match=voiceDistance(profile.mean,sample)<1.15;
+  if(match){ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');$('#notice').textContent='Voice match detected. Admin PIN required.';const unlocked=await verifyOwnerPin();if(unlocked){addMessage('Welcome back, Muhammad Allie.');reportVisitorNotes();if(spoken.trim()){addMessage(spoken,'user');const deviceCommand=deviceCommandFromText(spoken);if(deviceCommand){launchApprovedApp(deviceCommand);addMessage('Ndikupempha chilolezo chotsegula '+deviceCommand.label+'.');}else askJarvis(spoken);}}else{saveVisitorNote('Voice matched but Admin PIN was not accepted.');}}
+  else{ownerSession=false;localStorage.removeItem('smart-buwaba-owner-session-v1');logVisitorActivity('unverified voice command: '+spoken);$('#notice').textContent='Speaker not verified. Visitor visual controls only.';const result=runGuestVisualCommand(spoken);addMessage(result||'JARVIS: Visitor Mode imangolola kulamulira ma hologram. Yesani add panel, move panel left, kapena reset panels.');showView('ar');}
+ }catch(err){logVisitorActivity('voice command could not be verified: '+spoken);$('#notice').textContent='Could not verify speaker. Visitor visual controls only.';addMessage('JARVIS: Voice sinatsimikizidwe. Mutha kulamulira ma hologram okha.');showView('ar');}
+}
+$('#micBtn').addEventListener('click',async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#notice').textContent='Microphone recording is unavailable in this browser.';return;}
+ const button=$('#micBtn');button.disabled=true;
+ let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mimeType=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+  const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  recorder.onerror=()=>{$('#notice').textContent='Recording failed. Check microphone permission.';button.disabled=false;stream.getTracks().forEach(t=>t.stop());};
+  recorder.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   try{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+    if(!blob.size)throw new Error('No audio was recorded.');
+    const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+    const response=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audioBase64:btoa(binary),mimeType:blob.type||'audio/webm',language:'ny-MW'})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.transcript)throw new Error(data.error||'Could not understand the spoken command.');
+    $('#notice').textContent='Heard: '+data.transcript;
+    await processSpokenCommand(data.transcript);
+   }catch(error){$('#notice').textContent='Voice command failed: '+(error.message||'transcription unavailable');}
+   finally{button.disabled=false;}
+  };
+  $('#notice').textContent='Mvetserani… Lankhulani Chichewa kapena English kwa masekondi asanu.';
+  recorder.start();setTimeout(()=>{if(recorder.state==='recording')recorder.stop();},5000);
+ }catch(error){if(stream)stream.getTracks().forEach(t=>t.stop());button.disabled=false;$('#notice').textContent='Microphone unavailable. Allow microphone access and try again.';}
+});
 function speakLast(){const last=[...messages.querySelectorAll('.msg')].at(-1)?.textContent||'JARVIS is ready.';if(!('speechSynthesis'in window)){$('#notice').textContent='Speech playback is not supported.';return;}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(last));}
 $('#notice').addEventListener('dblclick',speakLast);
 $('#exitAr').addEventListener('click',()=>showView(ownerSession?'home':'voice'));
