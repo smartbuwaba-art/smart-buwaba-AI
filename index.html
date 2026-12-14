@@ -496,7 +496,7 @@ h1 span{background:linear-gradient(90deg,#fff0c1,#ff9b55 45%,#66e8ff);background
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAUSILXRlSgk5d6-ugcl7EhJXIAnIgmn8w",
@@ -511,15 +511,21 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 window.smartBuwabaAuthAction = async (mode, email, password) => {
-  if (mode === "create") return createUserWithEmailAndPassword(auth, email, password);
+  if (mode === "create") { const credential = await createUserWithEmailAndPassword(auth, email, password); await sendEmailVerification(credential.user); return credential; }
   if (mode === "signin") return signInWithEmailAndPassword(auth, email, password);
   if (mode === "reset") return sendPasswordResetEmail(auth, email);
   if (mode === "signout") return signOut(auth);
 };
+window.smartBuwabaCurrentUser = null;
+let resolveInitialAuth;
+window.smartBuwabaAuthState = new Promise(resolve => { resolveInitialAuth = resolve; });
+let initialAuthResolved = false;
 window.smartBuwabaAuthReady = true;
 window.dispatchEvent(new Event("smart-buwaba-auth-ready"));
 
 onAuthStateChanged(auth, user => {
+  window.smartBuwabaCurrentUser = user;
+  if (!initialAuthResolved) { initialAuthResolved = true; resolveInitialAuth(user); }
   const lamp = document.getElementById("lampScreen");
   const label = document.getElementById("profileLabel");
   const signout = document.getElementById("signOutButton");
@@ -626,7 +632,7 @@ $('accountForm').addEventListener('submit', async e => {
   submit.textContent = createMode ? 'Creating account…' : 'Signing in…';
   try {
     await window.smartBuwabaAuthAction(createMode ? 'create' : 'signin', email, password);
-    showToast(createMode ? 'Account yanu yapangidwa bwino!' : 'Mwalowa bwino. Takulandirani!');
+    showToast(createMode ? 'Account yanu yapangidwa. Yang’anani email kuti mutsimikizire musanatsegule Admin Space.' : 'Mwalowa bwino. Takulandirani!');
     tone('lamp');
     speakBuwabaWelcome();
   } catch (error) {
@@ -1319,9 +1325,12 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
   }
 
   async function runSpokenAppCommand(value) {
+    try { if (window.smartBuwabaAuthState) await window.smartBuwabaAuthState; } catch (e) {}
+    const ownerUser = window.smartBuwabaCurrentUser;
+    const ownerAccountValid = !!(ownerUser && ownerUser.emailVerified && (ownerUser.email || '').toLowerCase() === 'smartbuwaba@gmail.com');
     let ownerSessionValid = false;
     try { const session = JSON.parse(localStorage.getItem('smart-buwaba-owner-session-v1') || 'null'); ownerSessionValid = !!(session && Number(session.expiresAt) > Date.now()); if (!ownerSessionValid) localStorage.removeItem('smart-buwaba-owner-session-v1'); } catch (e) { ownerSessionValid = false; }
-    if (!ownerSessionValid) { showToast('Visitor Mode: app launching is reserved for the owner. Open JARVIS Admin Space and verify voice + PIN first.', 'error'); return true; }
+    if (!ownerSessionValid || !ownerAccountValid) { showToast('Visitor Mode: app launching is reserved for the verified smartbuwaba@gmail.com owner account. Open JARVIS Admin Space after signing in and verifying your email.', 'error'); return true; }
     const typeCommand = normalizeVoiceCommandText(value).match(/^(?:lemba|lembani|andika|write|type)(?:\s+kuti)?\s+(.+)$/i);
     if (typeCommand && typeof window.typeSmartBuwabaText === 'function') return window.typeSmartBuwabaText(typeCommand[1]);
     const destination = findSpokenAppCommand(value);
