@@ -5,7 +5,7 @@ const { pathToFileURL } = require("node:url");
 
 const APP_URL = "https://smart-buwaba-ai-app.vercel.app/";
 const APP_ORIGIN = new URL(APP_URL).origin;
-const INTERNAL_HOSTS = new Set(["smart-buwaba-ai-app.vercel.app"]);
+const INTERNAL_HOSTS = new Set(["smart-buwaba-ai-app.vercel.app", "accounts.google.com", "myaccount.google.com"]);
 const EXTERNAL_URLS = Object.freeze({
   youtube_music: "https://music.youtube.com/",
   youtube: "https://www.youtube.com/",
@@ -40,6 +40,16 @@ function isTrustedUrl(rawUrl) {
   try {
     const url = new URL(rawUrl);
     return url.protocol === "https:" && INTERNAL_HOSTS.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedInternalUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === "https:" &&
+      (INTERNAL_HOSTS.has(url.hostname) || url.hostname.endsWith(".firebaseapp.com"));
   } catch {
     return false;
   }
@@ -119,13 +129,13 @@ function createAssistantWindow() {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (isTrustedUrl(url)) return { action: "allow" };
+    if (isAllowedInternalUrl(url)) return { action: "allow" };
     if (isApprovedExternalUrl(url)) void shell.openExternal(url).catch(() => {});
     return { action: "deny" };
   });
 
   win.webContents.on("will-navigate", (event, targetUrl) => {
-    if (isTrustedUrl(targetUrl)) return;
+    if (isAllowedInternalUrl(targetUrl)) return;
     event.preventDefault();
     if (isApprovedExternalUrl(targetUrl)) void shell.openExternal(targetUrl).catch(() => {});
   });
