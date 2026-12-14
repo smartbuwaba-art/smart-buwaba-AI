@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.CalendarContract
+import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.JavascriptInterface
@@ -20,6 +22,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private val microphoneRequestCode = 4102
     private var pendingWebPermission: PermissionRequest? = null
+    private val trustedHost = "smart-buwaba-ai-app.vercel.app"
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,25 +35,33 @@ class MainActivity : Activity() {
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = false
+        webView.settings.javaScriptCanOpenWindowsAutomatically = false
+        webView.settings.setSupportMultipleWindows(false)
+        webView.settings.safeBrowsingEnabled = true
         webView.addJavascriptInterface(BuwabaAndroidBridge(), "SmartBuwabaNative")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                if (uri.scheme == "https" && uri.host == "smart-buwaba-ai-app.vercel.app") return false
-                return try {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    true
-                } catch (_: Exception) {
-                    true
+                if (uri.scheme == "https" && uri.host == trustedHost) return false
+                if (uri.scheme == "https" || uri.scheme == "mailto" || uri.scheme == "tel") {
+                    return try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                        true
+                    } catch (_: Exception) {
+                        true
+                    }
                 }
+                return true
             }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
-                val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                if (!wantsAudio) {
+                val trustedOrigin = request.origin.scheme == "https" && request.origin.host == trustedHost
+                val onlyAudio = request.resources.isNotEmpty() &&
+                    request.resources.all { it == PermissionRequest.RESOURCE_AUDIO_CAPTURE }
+                if (!trustedOrigin || !onlyAudio) {
                     request.deny()
                     return
                 }
@@ -63,12 +74,8 @@ class MainActivity : Activity() {
             }
         }
 
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), microphoneRequestCode)
-        }
-
         if (savedInstanceState == null) {
-            webView.loadUrl("https://smart-buwaba-ai-app.vercel.app/")
+            webView.loadUrl("https://$trustedHost/")
         } else {
             webView.restoreState(savedInstanceState)
         }
@@ -76,39 +83,55 @@ class MainActivity : Activity() {
 
     inner class BuwabaAndroidBridge {
         @JavascriptInterface
+        fun canOpenApps(): Boolean = true
+
+        // Only opens allow-listed apps or system screens. It never silently places calls or sends messages.
+        @JavascriptInterface
         fun openApp(appName: String): Boolean {
-            return try {
-                val intent = when (appName.lowercase()) {
+            val key = appName.trim().lowercase()
+            val intent = try {
+                when (key) {
                     "camera" -> Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
                     "settings" -> Intent(Settings.ACTION_SETTINGS)
+                    "wifi_settings" -> Intent(Settings.ACTION_WIFI_SETTINGS)
+                    "bluetooth_settings" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
                     "calculator" -> packageIntent("com.google.android.calculator")
                         ?: packageIntent("com.android.calculator2")
-                    "file_explorer" -> Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    "file_explorer", "files" -> Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "*/*"
                     }
                     "whatsapp" -> packageIntent("com.whatsapp")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/"))
+                        ?: webIntent("https://wa.me/")
                     "youtube" -> packageIntent("com.google.android.youtube")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/"))
+                        ?: webIntent("https://www.youtube.com/")
                     "youtube_music" -> packageIntent("com.google.android.apps.youtube.music")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/"))
+                        ?: webIntent("https://music.youtube.com/")
                     "spotify" -> packageIntent("com.spotify.music")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/"))
+                        ?: webIntent("https://open.spotify.com/")
                     "facebook" -> packageIntent("com.facebook.katana")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/"))
+                        ?: webIntent("https://www.facebook.com/")
                     "instagram" -> packageIntent("com.instagram.android")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/"))
-                    "google_maps" -> packageIntent("com.google.android.apps.maps")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://maps.google.com/"))
+                        ?: webIntent("https://www.instagram.com/")
+                    "google_maps", "maps" -> packageIntent("com.google.android.apps.maps")
+                        ?: webIntent("https://maps.google.com/")
                     "gmail" -> packageIntent("com.google.android.gm")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://mail.google.com/"))
-                    "chrome" -> packageIntent("com.android.chrome")
-                        ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
-                    "play_store" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store"))
+                        ?: webIntent("https://mail.google.com/")
+                    "chrome", "browser" -> packageIntent("com.android.chrome")
+                        ?: webIntent("https://www.google.com/")
+                    "play_store" -> webIntent("https://play.google.com/store")
+                    "phone", "dialer" -> Intent(Intent.ACTION_DIAL)
+                    "messages", "sms" -> Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
+                    "contacts" -> Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI)
+                    "calendar" -> Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
+                    "clock", "alarms" -> Intent(AlarmIntents.SHOW_ALARMS)
                     else -> null
-                } ?: return false
+                }
+            } catch (_: Exception) {
+                null
+            } ?: return false
 
+            return try {
                 runOnUiThread {
                     try {
                         startActivity(intent)
@@ -124,6 +147,12 @@ class MainActivity : Activity() {
 
         private fun packageIntent(packageName: String): Intent? =
             packageManager.getLaunchIntentForPackage(packageName)
+
+        private fun webIntent(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    }
+
+    private object AlarmIntents {
+        const val SHOW_ALARMS = "android.intent.action.SHOW_ALARMS"
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
