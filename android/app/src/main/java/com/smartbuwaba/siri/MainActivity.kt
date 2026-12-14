@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -97,7 +96,6 @@ class MainActivity : Activity() {
             val key = appName.trim().lowercase()
             val intent = try {
                 when (key) {
-                    "camera" -> Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
                     "settings" -> Intent(Settings.ACTION_SETTINGS)
                     "wifi_settings" -> Intent(Settings.ACTION_WIFI_SETTINGS)
                     "bluetooth_settings" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
