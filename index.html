@@ -1306,7 +1306,14 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
       { names: /^(?:notepad|text editor|notepad app)$/, label: 'Notepad', nativeApp: 'notepad', nativeOnly: true },
       { names: /^(?:file explorer|file manager|files|my files|windows explorer)$/, label: 'File Explorer', nativeApp: 'file_explorer', nativeOnly: true },
       { names: /^(?:task manager|taskmanager)$/, label: 'Task Manager', nativeApp: 'task_manager', nativeOnly: true },
-      { names: /^(?:paint|microsoft paint|drawing app)$/, label: 'Paint', nativeApp: 'paint', nativeOnly: true }
+      { names: /^(?:paint|microsoft paint|drawing app)$/, label: 'Paint', nativeApp: 'paint', nativeOnly: true },
+      { names: /^(?:phone|dialer|foni)$/, label: 'Phone dialer', nativeApp: 'phone', nativeOnly: true },
+      { names: /^(?:messages|message|sms|mauthenga)$/, label: 'Messages', nativeApp: 'messages', nativeOnly: true },
+      { names: /^(?:contacts|contact|anthu anga)$/, label: 'Contacts', nativeApp: 'contacts', nativeOnly: true },
+      { names: /^(?:calendar|kalendala)$/, label: 'Calendar', nativeApp: 'calendar', nativeOnly: true },
+      { names: /^(?:clock|alarm|alarms)$/, label: 'Clock and alarms', nativeApp: 'clock', nativeOnly: true },
+      { names: /^(?:wifi settings|wi-fi settings)$/, label: 'Wi-Fi settings', nativeApp: 'wifi_settings', nativeOnly: true },
+      { names: /^(?:bluetooth settings|bluetooth)$/, label: 'Bluetooth settings', nativeApp: 'bluetooth_settings', nativeOnly: true }
     ];
     return destinations.find(destination => destination.names.test(target)) || null;
   }
@@ -1364,15 +1371,35 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
   const nativeAppBridge = window.SmartBuwabaNative || window.SmartBuwabaDesktop;
   if (nativeAppActions && nativeAppBridge && typeof nativeAppBridge.openApp === 'function') {
     nativeAppActions.classList.remove('hidden');
-    nativeAppActions.querySelectorAll('[data-native-command]').forEach(button => {
+    const platform = typeof nativeAppBridge.getPlatform === 'function'
+      ? nativeAppBridge.getPlatform()
+      : (nativeAppBridge.platform || 'unknown');
+    const shortcuts = platform === 'android'
+      ? [
+          ['open whatsapp','WhatsApp'],['open phone','Phone'],['open messages','Messages'],
+          ['open contacts','Contacts'],['open calendar','Calendar'],['open camera','Camera'],
+          ['open settings','Settings'],['open calculator','Calculator'],['open youtube','YouTube']
+        ]
+      : [
+          ['open calculator','Calculator'],['open notepad','Notepad'],['open file explorer','Files'],
+          ['open paint','Paint'],['open task manager','Task Manager'],['open settings','Settings'],
+          ['open camera','Camera'],['open whatsapp','WhatsApp'],['open youtube','YouTube']
+        ];
+    nativeAppActions.replaceChildren();
+    shortcuts.forEach(([command,label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.dataset.nativeCommand = command;
+      button.textContent = label;
       button.addEventListener('click', async () => {
-        const command = button.getAttribute('data-native-command') || '';
         const opened = await runSpokenAppCommand(command);
         if (!opened) {
           status('App launch unavailable');
           transcript('Sindinathe kutsegula pulogalamuyi. Yesani kachiwiri kapena onani zilolezo za pulogalamuyi.');
         }
       });
+      nativeAppActions.appendChild(button);
     });
   }
 
