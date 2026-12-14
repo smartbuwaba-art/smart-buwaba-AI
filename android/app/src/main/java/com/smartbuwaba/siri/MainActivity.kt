@@ -2,6 +2,7 @@ package com.smartbuwaba.siri
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -17,6 +18,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -135,14 +138,31 @@ class MainActivity : Activity() {
             } ?: return false
 
             return try {
+                val decision = CountDownLatch(1)
+                var launched = false
                 runOnUiThread {
-                    try {
-                        startActivity(intent)
-                    } catch (_: Exception) {
-                        Toast.makeText(this@MainActivity, "App imeneyi sinapezeke pa phone.", Toast.LENGTH_SHORT).show()
+                    if (isFinishing || isDestroyed) {
+                        decision.countDown()
+                    } else {
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle("Allow JARVIS to open an app?")
+                            .setMessage("Open ${key.replace('_', ' ')} on this phone?")
+                            .setPositiveButton("Open") { _, _ ->
+                                try {
+                                    startActivity(intent)
+                                    launched = true
+                                } catch (_: Exception) {
+                                    Toast.makeText(this@MainActivity, "App imeneyi sinapezeke pa phone.", Toast.LENGTH_SHORT).show()
+                                }
+                                decision.countDown()
+                            }
+                            .setNegativeButton("Cancel") { _, _ -> decision.countDown() }
+                            .setOnCancelListener { decision.countDown() }
+                            .show()
                     }
                 }
-                true
+                decision.await(35, TimeUnit.SECONDS)
+                launched
             } catch (_: Exception) {
                 false
             }
