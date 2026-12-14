@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         "x-goog-api-key": apiKey
       },
       body: JSON.stringify({
-        model: process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image",
+        model: (process.env.GEMINI_IMAGE_MODEL && !["gemini-3.1-flash-image", "gemini-3.1-flash-image-preview"].includes(process.env.GEMINI_IMAGE_MODEL.trim())) ? process.env.GEMINI_IMAGE_MODEL.trim() : "gemini-nano-banana-2.1",
         input: "Create one beautiful, high-quality image based on this description. Use thoughtful composition, clear visual details, natural lighting, and a polished professional finish. Follow the requested subject and style: " + prompt,
         response_format: {
           type: "image",
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       imageData: image.data,
       mimeType: typeof image.mime_type === "string" && image.mime_type.startsWith("image/")
-        ? image.mime_type : "image/png"
+        ? image.mime_type : "image/jpeg"
     });
   } catch (error) {
     console.error("Smart Buwaba image generation network error.", error?.message || error);
