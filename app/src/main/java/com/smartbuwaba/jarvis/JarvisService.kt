@@ -234,7 +234,6 @@ class JarvisService : Service(), RecognitionListener {
         }
         try {
             restarting = false
-            handler.removeCallbacks(disarmCommand)
             isSpeaking = true
             try { recognizer?.cancel() } catch (_: Exception) {}
             tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null,
