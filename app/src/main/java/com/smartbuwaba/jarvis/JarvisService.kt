@@ -15,6 +15,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 class JarvisService : Service(), RecognitionListener {
@@ -22,8 +23,10 @@ class JarvisService : Service(), RecognitionListener {
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var isSpeaking = false
     private var restarting = false
     private var commandArmed = false
+    private var lastStatus = "Starting voice assistant"
     private val disarmCommand = Runnable { commandArmed = false }
 
     override fun onCreate() {
@@ -31,7 +34,34 @@ class JarvisService : Service(), RecognitionListener {
         createChannel()
         tts = TextToSpeech(this) { result ->
             ttsReady = result == TextToSpeech.SUCCESS
-            if (ttsReady) tts?.language = Locale.getDefault()
+            if (ttsReady) {
+                val preferred = tts?.setLanguage(Locale.getDefault()) ?: TextToSpeech.LANG_NOT_SUPPORTED
+                if (preferred == TextToSpeech.LANG_MISSING_DATA ||
+                    preferred == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts?.language = Locale.US
+                }
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        isSpeaking = true
+                    }
+                    override fun onDone(utteranceId: String?) {
+                        handler.post {
+                            isSpeaking = false
+                            scheduleRestart(500)
+                        }
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        handler.post {
+                            isSpeaking = false
+                            scheduleRestart(700)
+                        }
+                    }
+                    override fun onError(utteranceId: String?, errorCode: Int) {
+                        onError(utteranceId)
+                    }
+                })
+            }
         }
     }
 
@@ -46,40 +76,60 @@ class JarvisService : Service(), RecognitionListener {
     }
 
     private fun beginRecognition() {
+        if (isSpeaking) return
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            updateStatus("Speech recognition unavailable on this phone")
             speak("Speech recognition is not available on this phone.")
-            stopSelf()
             return
         }
-        if (recognizer == null) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
-                it.setRecognitionListener(this)
-            }
-        }
         try {
+            if (recognizer == null) {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
+                    it.setRecognitionListener(this)
+                }
+            }
+            val language = Locale.getDefault().toLanguageTag().ifBlank { "en-US" }
             val request = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, Locale.getDefault().toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             }
+            updateStatus("Listening for Hey Buwaba")
             recognizer?.startListening(request)
+        } catch (_: SecurityException) {
+            updateStatus("Microphone permission is missing")
+            speak("Please allow microphone permission for Hey Buwaba.")
         } catch (_: Exception) {
-            scheduleRestart(1400)
+            resetRecognizer()
+            scheduleRestart(1600)
         }
+    }
+
+    override fun onReadyForSpeech(params: Bundle?) {
+        updateStatus("Listening — say Hey Buwaba")
+    }
+
+    override fun onBeginningOfSpeech() {
+        updateStatus("Hearing you")
     }
 
     override fun onResults(results: Bundle?) {
-        val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            ?.firstOrNull().orEmpty().lowercase(Locale.ROOT).trim()
-        if (heard.isNotBlank()) processHeardWords(heard)
-        scheduleRestart(800)
+        val choices = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+        val heard = choices?.firstOrNull().orEmpty().lowercase(Locale.ROOT).trim()
+        if (heard.isNotBlank()) {
+            updateStatus("Heard: " + heard.take(70))
+            processHeardWords(heard)
+        } else {
+            updateStatus("I did not catch that — try again")
+        }
+        if (!isSpeaking) scheduleRestart(650)
     }
 
     private fun processHeardWords(heard: String) {
-        val wakePhrases = listOf("hey buwaba", "hi buwaba", "hei buwaba", "hey bwaba")
+        val wakePhrases = listOf("hey buwaba", "hi buwaba", "hei buwaba", "hey bwaba", "hey bwaba")
         val wake = wakePhrases.firstOrNull { heard.contains(it) }
         if (wake != null) {
             commandArmed = true
@@ -105,22 +155,28 @@ class JarvisService : Service(), RecognitionListener {
         when {
             command.contains("whatsapp") || command.contains("watsapp") ->
                 openPackage("com.whatsapp", "Opening WhatsApp")
-            command.contains("youtube") ->
+            command.contains("youtube") || command.contains("you tube") ->
                 openPackage("com.google.android.youtube", "Opening YouTube")
-            command.contains("chrome") || command.contains("browser") ->
+            command.contains("chrome") || command.contains("browser") || command.contains("internet") ->
                 openPackage("com.android.chrome", "Opening Chrome")
-            command.contains("settings") || command.contains("setting") -> {
-                speak("Opening Settings")
-                try {
-                    startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: Exception) { speak("I could not open Settings.") }
-            }
-            command.contains("stop listening") || command.contains("stop jarvis") -> {
+            command.contains("settings") || command.contains("setting") ->
+                openSettings()
+            command.contains("stop listening") || command.contains("stop jarvis") ||
+                command.contains("stop buwaba") -> {
                 speak("Stopping voice assistant.")
-                stopSelf()
+                handler.postDelayed({ stopSelf() }, 900)
             }
-            else -> speak("I heard you. That command is not available yet.")
+            else -> speak("I heard you, but I do not know that command yet.")
+        }
+    }
+
+    private fun openSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            speak("Opening Settings.")
+        } catch (_: Exception) {
+            speak("I could not open Settings.")
         }
     }
 
@@ -130,31 +186,72 @@ class JarvisService : Service(), RecognitionListener {
             speak("That app is not installed.")
             return
         }
-        speak(message)
         try {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(launch)
+            speak(message)
         } catch (_: Exception) {
-            speak("Android did not allow opening that app from the background.")
+            speak("Android did not allow opening that app.")
         }
     }
 
+    private fun resetRecognizer() {
+        try { recognizer?.cancel() } catch (_: Exception) {}
+        try { recognizer?.destroy() } catch (_: Exception) {}
+        recognizer = null
+    }
+
     private fun scheduleRestart(delay: Long) {
-        if (restarting) return
+        if (restarting || isSpeaking) return
         restarting = true
         handler.postDelayed({
             restarting = false
-            if (recognizer != null) beginRecognition()
+            if (recognizer != null || SpeechRecognizer.isRecognitionAvailable(this)) {
+                beginRecognition()
+            }
         }, delay)
     }
 
     override fun onError(error: Int) {
-        scheduleRestart(1300)
+        val reason = when (error) {
+            SpeechRecognizer.ERROR_AUDIO -> "Microphone audio error"
+            SpeechRecognizer.ERROR_CLIENT -> "Voice service restarting"
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission missing"
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Check your internet connection"
+            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I did not hear a clear command"
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice service busy — restarting"
+            else -> "Voice recognition restarting"
+        }
+        updateStatus(reason)
+        resetRecognizer()
+        scheduleRestart(1200)
     }
 
     private fun speak(message: String) {
-        if (ttsReady) {
-            tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "buwaba-" + System.currentTimeMillis())
+        if (!ttsReady || tts == null) {
+            updateStatus("Voice reply is still starting")
+            return
+        }
+        try {
+            restarting = false
+            handler.removeCallbacksAndMessages(null)
+            commandArmed = commandArmed
+            isSpeaking = true
+            try { recognizer?.cancel() } catch (_: Exception) {}
+            tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null,
+                "buwaba-" + System.currentTimeMillis())
+            updateStatus("Speaking")
+        } catch (_: Exception) {
+            isSpeaking = false
+            scheduleRestart(700)
+        }
+    }
+
+    private fun updateStatus(status: String) {
+        lastStatus = status
+        if (Build.VERSION.SDK_INT >= 26) {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.notify(NOTIFICATION_ID, buildNotification())
         }
     }
 
@@ -177,8 +274,8 @@ class JarvisService : Service(), RecognitionListener {
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID)
             else Notification.Builder(this)
         return builder.setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Hey Buwaba is active")
-            .setContentText("Voice assistant listening • Tap to open")
+            .setContentTitle("Hey Buwaba")
+            .setContentText(lastStatus)
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(android.R.drawable.ic_media_pause, "Stop", stop)
@@ -187,16 +284,13 @@ class JarvisService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        recognizer?.destroy()
-        recognizer = null
+        resetRecognizer()
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-    override fun onReadyForSpeech(params: Bundle?) {}
-    override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
     override fun onBufferReceived(buffer: ByteArray?) {}
     override fun onEndOfSpeech() {}
