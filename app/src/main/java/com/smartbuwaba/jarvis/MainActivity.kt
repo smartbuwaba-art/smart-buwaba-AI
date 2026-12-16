@@ -29,11 +29,11 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(5, 12, 24))
         }
         root.addView(TextView(this).apply {
-            text = "BUWABA"; textSize = 30f; setTextColor(Color.rgb(91, 220, 255))
+            text = "HEY BUWABA"; textSize = 30f; setTextColor(Color.rgb(91, 220, 255))
             gravity = Gravity.CENTER; letterSpacing = 0.22f
         }, match())
         root.addView(TextView(this).apply {
-            text = "J A R V I S"; textSize = 14f; setTextColor(Color.rgb(155, 190, 210))
+            text = "YOUR ANDROID VOICE ASSISTANT"; textSize = 14f; setTextColor(Color.rgb(155, 190, 210))
             gravity = Gravity.CENTER; letterSpacing = 0.35f
         }, match())
         root.addView(TextView(this).apply {
