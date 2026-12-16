@@ -581,7 +581,7 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
 
 
 /* Keep the simple, permission-based JARVIS talk button as the only visible voice control. */
-#voiceStudioButton,#voiceCard,#jarvisVoiceLaunch,#jarvisNavVoice,#mobileVoice{display:none!important}
+#voiceStudioButton,#voiceCard,#jarvisVoiceLaunch,#jarvisNavVoice,#mobileVoice,#jarvisNavDevice,#jarvisDeviceLaunch,#jarvisPanel{display:none!important}
 #mic.listening{background:linear-gradient(135deg,#8cf4ff,#1ba7d5);color:#03111a;box-shadow:0 0 0 5px #29cfff22,0 0 22px #29cfff88;animation:buwaPulse 1.2s ease-in-out infinite}
 
 </style>
@@ -1205,7 +1205,8 @@ function startVoice(){
         promptBox.value=finalText.trim();
         promptBox.dispatchEvent(new Event('input'));
         promptBox.focus();
-        showToast('JARVIS wamva mawu anu. Yang’anani mawuwo, kenako dinani Send.');
+        showToast('JARVIS wamva mawu anu ndipo akukonzekera yankho.');
+        $('chatForm').requestSubmit();
       }
     };
     active.start();
