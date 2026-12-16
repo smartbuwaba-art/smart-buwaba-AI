@@ -584,6 +584,235 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
 #voiceStudioButton,#voiceCard,#jarvisVoiceLaunch,#jarvisNavVoice,#mobileVoice,#jarvisNavDevice,#jarvisDeviceLaunch,#jarvisPanel{display:none!important}
 #mic.listening{background:linear-gradient(135deg,#8cf4ff,#1ba7d5);color:#03111a;box-shadow:0 0 0 5px #29cfff22,0 0 22px #29cfff88;animation:buwaPulse 1.2s ease-in-out infinite}
 
+
+/* CHAT BUWABA AI — PROFESSIONAL PRODUCT INTERFACE */
+:root{
+ --bg:#0b0d10;--panel:#12161c;--panel2:#191f27;--line:#2a313b;
+ --green:#a7f3d0;--cyan:#8bd5e8;--muted:#9aa4b2;
+ --text:#edf1f5;--accent:#b8e7d4;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{
+ background:radial-gradient(ellipse at 50% -35%,#20352f55,transparent 55%),var(--bg);
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ letter-spacing:0;
+}
+button,input,textarea,select{font-family:inherit}
+.app{min-height:100dvh;background:transparent}
+.sidebar{
+ width:264px;padding:22px 15px 18px;background:#101318;
+ border-right:1px solid #252b33;gap:0;
+}
+.brand{gap:11px;margin:0 5px 27px}
+.logo{
+ width:38px;height:38px;border-radius:12px;font-size:16px;
+ color:#0c1713;background:linear-gradient(145deg,#d5f7e7,#79c9ad);
+ box-shadow:none;border:0;
+}
+.brand strong{font-size:13px;font-weight:750;letter-spacing:-.2px;color:#f2f5f7}
+.brand small{font-size:10px;color:#89939f;letter-spacing:.2px}
+.new-chat{
+ width:100%;padding:11px 13px;border-radius:9px;text-align:left;
+ background:#1a2027;border:1px solid #333c47;color:#edf2f5;
+ box-shadow:none;font-size:12px;font-weight:600;transition:background .18s,border-color .18s;
+}
+.new-chat:hover{background:#222a33;border-color:#566271}
+.side-label{font-size:9px;letter-spacing:1.3px;color:#788390;margin:24px 8px 9px}
+.chat-history{gap:3px;max-height:37vh}
+.history-item{padding:9px 10px;border-radius:7px;color:#aeb7c1;font-size:11px}
+.history-item:hover,.history-item.active{background:#1d242c;border-color:transparent;color:#f1f5f8}
+.side-link{
+ display:block;width:100%;padding:10px 11px;margin:2px 0;border:1px solid transparent;
+ border-radius:8px;background:transparent;color:#b4bdc7;font-size:12px;text-align:left;
+}
+.side-link.active,.side-link:hover{background:#1c242b;border-color:transparent;color:#e8f5ef;box-shadow:none}
+.profile{border-color:#29313a;color:#e8edf1;padding-top:15px;font-size:11px}
+.avatar{width:32px;height:32px;border-radius:10px;background:#263d36;color:#c6f3df;border:0;font-weight:700}
+.main{min-height:100dvh;background:transparent}
+.topbar{
+ height:60px;min-height:60px;padding:0 clamp(16px,3vw,34px);
+ border-bottom:1px solid #242a32;background:#0d1014eF;
+ position:sticky;top:0;z-index:10;backdrop-filter:blur(16px);box-shadow:none;
+}
+.topbar>strong{font-size:12px;letter-spacing:.1px;font-weight:650;color:#e8edf1}
+.top-actions{gap:8px}
+.status{font-size:9px;letter-spacing:.6px;color:#9fd7b9}
+.status::before{width:6px;height:6px;background:#71c99b;box-shadow:0 0 7px #71c99b66}
+.voice-toggle,.language-select{
+ padding:7px 9px;border:1px solid #303943;border-radius:8px;
+ background:#171c22;color:#cbd4dc;font-size:10px;box-shadow:none;
+}
+.voice-toggle:hover,.app-action:hover{background:#222a31;border-color:#65736f;box-shadow:none}
+.content{
+ width:min(920px,100%);padding:28px clamp(16px,3.5vw,44px) 34px;
+ margin:0 auto;flex:1;
+}
+.hero{
+ text-align:center;padding:clamp(34px,8vh,82px) 12px 28px;
+ border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
+}
+.hero:before,.hero:after{display:none}
+.welcome-robot{
+ height:94px;width:94px;margin:0 auto 24px;display:grid;place-items:center;
+}
+.welcome-robot:before,.welcome-robot:after{display:none}
+.robot-glow{width:82px;height:82px;background:#8bd5e833;filter:blur(28px)}
+.robot-face{
+ width:64px;height:64px;border-radius:21px;font-size:23px;letter-spacing:-1.5px;
+ color:#dff8ec;background:linear-gradient(145deg,#29483e,#172a25);
+ border:1px solid #4b7663;box-shadow:0 8px 26px #0005,inset 0 1px #ffffff18;
+ text-shadow:none;animation:none;
+}
+.robot-spark{display:none}
+.eyebrow{font-size:9px;letter-spacing:1.6px;color:#92bba8;font-weight:700}
+h1{
+ margin:12px 0 10px;font-size:clamp(29px,4.2vw,40px);
+ line-height:1.12;letter-spacing:-1.5px;color:#f2f5f7;text-shadow:none;font-weight:700;
+}
+h1 span{background:none;color:#a8dec5}
+.subtitle{max-width:480px;margin:0 auto;color:#a5afb9;font-size:13px;line-height:1.75}
+.hero .app-actions{margin-top:17px}
+.app-action{padding:7px 10px;background:#171d23;border:1px solid #303943;color:#b9c7c0;border-radius:8px;font-size:10px}
+.cards{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+ margin:22px auto 28px;max-width:790px;
+}
+.card{
+ min-height:78px;padding:14px 15px;gap:10px;display:flex;align-items:center;
+ border:1px solid #2b333c;border-radius:12px;background:#12171d;
+ color:#e8edf1;box-shadow:none;transition:background .16s,border-color .16s,transform .16s;
+}
+.card:before{display:none}
+.card:hover{transform:translateY(-1px);border-color:#53645b;background:#191f25;box-shadow:none}
+.card .symbol{min-width:25px;margin:0;font-size:18px;color:#a8d8c1;text-shadow:none;text-align:center}
+.card strong{font-size:11px;font-weight:600;letter-spacing:0;color:#e5ebef}
+.card small{font-size:9px;color:#929da8;line-height:1.45;margin-top:3px}
+.jarvis-panel{border:1px solid #303943;border-radius:12px;background:#12171d;box-shadow:none;padding:15px}
+.jarvis-panel-head strong{color:#b7e2cc}
+.jarvis-shortcuts button{background:#1b2229;border:1px solid #343e48;color:#d9e3e9;border-radius:8px}
+.messages{gap:21px;max-width:790px;margin:0 auto;width:100%;padding:8px 0 24px}
+.message{
+ max-width:88%;padding:13px 16px;border-radius:15px;
+ font-size:13px;line-height:1.75;letter-spacing:0;
+}
+.message.ai{
+ align-self:flex-start;background:transparent;border:0;border-radius:0;
+ color:#e4e9ed;padding:7px 2px;max-width:100%;
+}
+.message.user{
+ align-self:flex-end;background:#202830;border:1px solid #2c3740;
+ color:#eef3f6;border-radius:17px 17px 5px 17px;
+}
+.message-label{font-size:9px;color:#9ecdb4;letter-spacing:.8px;margin-bottom:6px}
+.message-tools{gap:6px;margin-top:9px}
+.tiny-btn{background:#171e24;border:1px solid #303a43;color:#bfcbd3;border-radius:7px}
+.typing i{background:#a5d9bd}
+.composer-wrap{
+ position:sticky;bottom:0;z-index:8;width:100%;
+ padding:12px clamp(12px,3vw,28px) max(14px,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#0b0d1000 0%,#0b0d10 22%);
+}
+.composer{
+ width:min(790px,100%);padding:8px 9px;gap:7px;
+ background:#171c22;border:1px solid #39434d;border-radius:16px;
+ box-shadow:0 8px 28px #0005;align-items:flex-end;
+}
+.composer:focus-within{border-color:#769b88;box-shadow:0 0 0 2px #9ed8b51a,0 8px 28px #0005}
+.composer textarea{
+ min-height:40px;max-height:180px;padding:10px 5px;color:#edf2f5;font-size:13px;line-height:1.5;
+}
+.composer textarea::placeholder{color:#87929d}
+.icon-btn{
+ width:38px;height:38px;border-radius:11px;background:#20272e;
+ border:1px solid #35404a;color:#c9d5dc;font-size:16px;
+}
+.icon-btn:hover{background:#2a333c;border-color:#56636f}
+.icon-btn.send{
+ background:#d4f2e2;color:#102018;border:0;font-size:19px;
+ box-shadow:none;
+}
+.icon-btn.send:hover{background:#b9e6ce}
+.icon-btn.mic{background:#20272e;color:#bce7d0}
+.icon-btn.mic.listening{background:#294d3d;color:#d8ffea;border-color:#7ac59c;box-shadow:0 0 0 3px #7ac59c22;animation:none}
+.image-btn{color:#b8d9c7}
+.footnote{font-size:9px;color:#74808a;margin-top:9px}
+.app-actions .app-action{background:#171d23;border-color:#303943;color:#aebdb5}
+.generated-image{border-color:#303943;background:#12171d;border-radius:12px}
+.toast{background:#202830;border:1px solid #3c4853;color:#edf2f5;box-shadow:0 12px 35px #0008}
+.entry-card{border-color:#303943;background:linear-gradient(155deg,#171d23,#101419);box-shadow:0 24px 70px #0008}
+.entry-brand span,.entry-title span,.text-button{color:#a8dec5}
+.field input{background:#0e1318;border-color:#333d47}
+.field input:focus{border-color:#80b69a}
+.pull-button,.primary{background:#c7edda;color:#13231a;box-shadow:none}
+.secondary{background:#202830;border-color:#3a4651;color:#e5edf1}
+@media(min-width:1000px){
+ .content{padding-top:30px}
+ .hero{padding-top:clamp(42px,9vh,90px)}
+}
+@media(max-width:900px){
+ .sidebar{width:225px;padding:18px 12px}
+ .content{padding-left:20px;padding-right:20px}
+}
+@media(max-width:680px){
+ .app{padding-bottom:68px}
+ .sidebar{display:none}
+ .topbar{height:56px;min-height:56px;padding:0 12px}
+ .topbar>strong{font-size:10px;letter-spacing:0}
+ .top-actions{gap:5px}
+ .status{font-size:8px}
+ .voice-toggle{padding:6px 7px;font-size:9px}
+ .language-select{max-width:78px;padding:6px;font-size:9px}
+ .content{padding:10px 13px 18px}
+ .hero{padding:36px 7px 18px}
+ .welcome-robot{height:78px;width:78px;margin-bottom:19px}
+ .robot-face{width:57px;height:57px;border-radius:18px;font-size:21px}
+ h1{font-size:30px;letter-spacing:-1.2px}
+ .subtitle{font-size:12px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 20px}
+ .card{min-height:69px;padding:11px 10px;gap:7px;border-radius:10px}
+ .card .symbol{min-width:21px;font-size:16px}
+ .card strong{font-size:10px}
+ .card small{font-size:9px}
+ .messages{gap:17px;padding-bottom:15px}
+ .message{max-width:96%;font-size:12px;padding:11px 13px}
+ .message.ai{max-width:100%;padding:5px 1px}
+ .composer-wrap{padding:9px 10px 10px}
+ .composer{padding:6px;gap:5px;border-radius:14px}
+ .composer textarea{font-size:12px;min-height:38px;padding:9px 3px}
+ .icon-btn{width:35px;height:35px;border-radius:10px}
+ .footnote{font-size:8px}
+ .mobile-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:25;height:64px;
+  padding:5px 12px max(5px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-around;gap:7px;
+  background:#11161cf5;border-top:1px solid #2a323b;backdrop-filter:blur(18px);
+ }
+ .mobile-nav-item{
+  flex:1;min-width:0;height:48px;border:0;border-radius:9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:transparent;color:#929da8;
+ }
+ .mobile-nav-item span{font-size:17px;line-height:1.1}
+ .mobile-nav-item small{font-size:9px}
+ .mobile-nav-item.active{background:#202a28;color:#c8ead7}
+ .mobile-nav-add{
+  width:43px;height:43px;border:0;border-radius:13px;
+  background:#c7edda;color:#13231a;font-size:24px;line-height:1;
+  box-shadow:0 4px 13px #0005;
+ }
+}
+@media(max-width:380px){
+ .topbar>strong{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .top-actions{gap:3px}
+ .status{display:none}
+ .cards{gap:6px}
+ .card{padding:10px 8px}
+ .icon-btn{width:32px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.new-chat,.side-link,.voice-toggle,.icon-btn{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -643,19 +872,19 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="app" id="app">
   <aside class="sidebar">
-    <div class="brand"><div class="logo" aria-label="Smart Buwaba logo">SB</div><div><strong>SMART BUWABA</strong><small>J.A.R.V.I.S · Personal AI</small></div></div>
+    <div class="brand"><div class="logo" aria-label="Smart Buwaba logo">SB</div><div><strong>Chat Buwaba AI</strong><small>Smart Buwaba Assistant</small></div></div>
     <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button><div class="side-label">SAVED CHATS</div><div class="chat-history" id="chatHistory" aria-label="Saved conversations"></div>
     <div class="side-label">JARVIS SYSTEM</div><button type="button" class="side-link active" id="jarvisNavAssistant">◈ &nbsp; AI Assistant</button><button type="button" class="side-link" id="jarvisNavVoice">◎ &nbsp; Voice Studio</button><button type="button" class="side-link" id="jarvisNavTools">⌘ &nbsp; Smart Tools</button><button type="button" class="side-link" id="jarvisNavDevice">▣ &nbsp; Device Control</button><button type="button" class="side-link" id="jarvisNavHolographic">◎ &nbsp; Holographic Studio</button>
     <div class="profile"><div class="avatar">SB</div><div style="min-width:0;flex:1;overflow-wrap:anywhere">Chat Buwaba<br><small id="profileLabel">Personal AI · Guest</small></div><button class="voice-toggle hidden" id="signOutButton" type="button" style="padding:7px">Sign out</button></div>
   </aside>
   <main class="main">
-    <header class="topbar"><strong>SMART BUWABA // J.A.R.V.I.S</strong><div class="top-actions"><span class="status" id="connectionStatus">READY</span><select class="language-select" id="voiceLanguage" aria-label="Voice language"><option value="ny-MW" selected>Chichewa</option><option value="auto">Auto voice</option><option value="en-US">English</option><option value="sw-KE">Kiswahili</option></select><button class="voice-toggle" id="voiceStudioButton" type="button">🎙 Talk</button><button class="voice-toggle" id="bMenuButton" type="button" aria-expanded="false" aria-controls="bMenu">B ▾</button><button class="voice-toggle" id="floatingButton" type="button" aria-pressed="false">⭕ Floating B: Off</button><button class="voice-toggle" id="voiceToggle" type="button" aria-pressed="true">🔊 Voice on</button></div></header>
+    <header class="topbar"><strong>Chat Buwaba AI</strong><div class="top-actions"><span class="status" id="connectionStatus">READY</span><select class="language-select" id="voiceLanguage" aria-label="Voice language"><option value="ny-MW" selected>Chichewa</option><option value="auto">Auto voice</option><option value="en-US">English</option><option value="sw-KE">Kiswahili</option></select><button class="voice-toggle" id="voiceStudioButton" type="button">🎙 Talk</button><button class="voice-toggle" id="bMenuButton" type="button" aria-expanded="false" aria-controls="bMenu">B ▾</button><button class="voice-toggle" id="floatingButton" type="button" aria-pressed="false">⭕ Floating B: Off</button><button class="voice-toggle" id="voiceToggle" type="button" aria-pressed="true">🔊 Voice on</button></div></header>
     <section class="content">
       <div class="hero" id="hero">
         <div class="welcome-robot"><span class="robot-glow"></span><div class="robot-face" aria-label="Smart Buwaba">SB</div><span class="robot-spark">✦</span></div>
-        <div class="eyebrow">✦ J.A.R.V.I.S PERSONAL COMMAND CENTER ✦</div>
-        <h1>HELLO, <span>BUWABA</span></h1>
-        <p class="subtitle">JARVIS is online.<br>Type a message or tap the microphone to speak. Chat Buwaba will answer you.</p>
+        <div class="eyebrow">YOUR AI ASSISTANT</div>
+        <h1>What can I help you with, <span>today?</span></h1>
+        <p class="subtitle">Your ideas, questions and projects start here. Chat naturally in Chichewa or English.</p>
         <div class="app-actions" aria-label="Get Chat Buwaba"><button class="app-action" id="installAppButtonTop" type="button">⬇ Install app</button><button class="app-action" id="shareAppButtonTop" type="button">↗ Share app</button></div>
       </div>
       <div class="cards" id="cards" aria-label="Quick actions">
@@ -684,7 +913,7 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
       </section>
       <div class="messages" id="messages" aria-live="polite"></div>
     </section>
-    <footer class="composer-wrap"><form class="composer" id="chatForm"><button class="icon-btn mic" id="mic" type="button" aria-label="Use microphone" title="Speak">♩</button><button class="icon-btn image-btn" id="imageButton" type="button" aria-label="Generate image" title="Pangani chithunzi">▧</button><button class="icon-btn" id="searchButton" type="button" aria-label="Search music, videos or people" title="Fufuzani pa intaneti">⌕</button><textarea id="prompt" rows="1" placeholder="Message Chat Buwaba..." aria-label="Message Chat Buwaba"></textarea><button class="icon-btn send" id="sendButton" type="submit" aria-label="Send message">↑</button></form><div class="footnote">Chat Buwaba AI · BUILT FOR YOUR WORLD<div class="app-actions" aria-label="Install or share Chat Buwaba"><button class="app-action" id="installAppButton" type="button">⬇ Install app</button><button class="app-action" id="shareAppButton" type="button">↗ Share app</button></div></div></footer>
+    <footer class="composer-wrap"><form class="composer" id="chatForm"><button class="icon-btn mic" id="mic" type="button" aria-label="Use microphone" title="Speak">♩</button><button class="icon-btn image-btn" id="imageButton" type="button" aria-label="Generate image" title="Pangani chithunzi">▧</button><button class="icon-btn" id="searchButton" type="button" aria-label="Search music, videos or people" title="Fufuzani pa intaneti">⌕</button><textarea id="prompt" rows="1" placeholder="Message Chat Buwaba AI..." aria-label="Message Chat Buwaba"></textarea><button class="icon-btn send" id="sendButton" type="submit" aria-label="Send message">↑</button></form><div class="footnote">Chat Buwaba AI · Your intelligent assistant<div class="app-actions" aria-label="Install or share Chat Buwaba"><button class="app-action" id="installAppButton" type="button">⬇ Install app</button><button class="app-action" id="shareAppButton" type="button">↗ Share app</button></div></div></footer>
   </main>
   <nav class="mobile-nav" aria-label="Main navigation">
     <button type="button" class="mobile-nav-item active" id="mobileHome"><span>⌂</span><small>Home</small></button>
