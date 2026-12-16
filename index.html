@@ -926,7 +926,7 @@ h1 span{background:none;color:#a8dec5}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, sendEmailVerification, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAUSILXRlSgk5d6-ugcl7EhJXIAnIgmn8w",
@@ -940,7 +940,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const authPersistenceReady = setPersistence(auth, browserLocalPersistence);
 window.smartBuwabaAuthAction = async (mode, email, password) => {
+  await authPersistenceReady;
   if (mode === "create") { const credential = await createUserWithEmailAndPassword(auth, email, password); await sendEmailVerification(credential.user); return credential; }
   if (mode === "signin") return signInWithEmailAndPassword(auth, email, password);
   if (mode === "reset") return sendPasswordResetEmail(auth, email);
@@ -953,7 +955,7 @@ let initialAuthResolved = false;
 window.smartBuwabaAuthReady = true;
 window.dispatchEvent(new Event("smart-buwaba-auth-ready"));
 
-onAuthStateChanged(auth, user => {
+authPersistenceReady.then(() => onAuthStateChanged(auth, user => {
   window.smartBuwabaCurrentUser = user;
   if (!initialAuthResolved) { initialAuthResolved = true; resolveInitialAuth(user); }
   const lamp = document.getElementById("lampScreen");
@@ -969,6 +971,10 @@ onAuthStateChanged(auth, user => {
     if (label) label.textContent = "Personal AI · Guest";
     if (signout) signout.classList.add("hidden");
   }
+})).catch(error => {
+  console.error("Firebase auth persistence failed:", error);
+  const label = document.getElementById("profileLabel");
+  if (label) label.textContent = "Account connection unavailable";
 });
 </script>
 
