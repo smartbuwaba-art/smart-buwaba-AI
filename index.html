@@ -579,6 +579,11 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
  .welcome-robot:before,.welcome-robot:after,.robot-face{animation:none!important}
 }
 
+
+/* Keep the simple, permission-based JARVIS talk button as the only visible voice control. */
+#voiceStudioButton,#voiceCard,#jarvisVoiceLaunch,#jarvisNavVoice,#mobileVoice{display:none!important}
+#mic.listening{background:linear-gradient(135deg,#8cf4ff,#1ba7d5);color:#03111a;box-shadow:0 0 0 5px #29cfff22,0 0 22px #29cfff88;animation:buwaPulse 1.2s ease-in-out infinite}
+
 </style>
 </head>
 <body>
@@ -650,7 +655,7 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
         <div class="welcome-robot"><span class="robot-glow"></span><div class="robot-face" aria-label="Smart Buwaba">SB</div><span class="robot-spark">✦</span></div>
         <div class="eyebrow">✦ J.A.R.V.I.S PERSONAL COMMAND CENTER ✦</div>
         <h1>HELLO, <span>BUWABA</span></h1>
-        <p class="subtitle">Your AI manager is online.<br>Ask, create, learn, code, and control supported phone features.</p>
+        <p class="subtitle">JARVIS is online.<br>Type a message or tap the microphone to speak. Chat Buwaba will answer you.</p>
         <div class="app-actions" aria-label="Get Chat Buwaba"><button class="app-action" id="installAppButtonTop" type="button">⬇ Install app</button><button class="app-action" id="shareAppButtonTop" type="button">↗ Share app</button></div>
       </div>
       <div class="cards" id="cards" aria-label="Quick actions">
@@ -685,7 +690,7 @@ h1 span{background:linear-gradient(90deg,#fff,#63eaff,#168fc9);background-clip:t
     <button type="button" class="mobile-nav-item active" id="mobileHome"><span>⌂</span><small>Home</small></button>
     <button type="button" class="mobile-nav-item" id="mobileChats"><span>▤</span><small>Chats</small></button>
     <button type="button" class="mobile-nav-add" id="mobileNewChat" aria-label="New chat">＋</button>
-    <button type="button" class="mobile-nav-item" id="mobileVoice"><span>🎙</span><small>Voice</small></button>
+    <button type="button" class="mobile-nav-item" id="mobileVoice" aria-label="Talk to JARVIS"><span>🎙</span><small>Talk</small></button>
     <button type="button" class="mobile-nav-item" id="mobileAccount"><span>♙</span><small>Account</small></button>
   </nav>
 </div>
@@ -1140,49 +1145,79 @@ $('chatForm').addEventListener('submit',async e=>{e.preventDefault();const text=
 }finally{send.disabled=false;mic.disabled=false;promptBox.focus()}});
 promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,140)+'px'});
 promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('chatForm').requestSubmit()}});
-async function startVoice(){
+function startVoice(){
   const mic=$('mic');
-  if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){showToast('Browser iyi siyikuthandiza kujambula mawu. Yesani Chrome yatsopano.','error');return}
-    if(recognition){try{recognition.stop()}catch(e){}}
-    recognition=new SR();recognition.lang=$('voiceLanguage').value==='auto'?'ny-MW':$('voiceLanguage').value;recognition.interimResults=true;recognition.continuous=false;
-    let fallbackFinalText='';
-    recognition.onstart=()=>{fallbackFinalText='';mic.classList.add('listening');$('connectionStatus').textContent='LISTENING';showToast('Ndikumvetsera… lankhulani Chichewa.')};
-    recognition.onresult=event=>{let finalPart='',interimPart='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];if(result.isFinal)finalPart+=result[0].transcript+' ';else interimPart+=result[0].transcript}fallbackFinalText+=finalPart;const spoken=(fallbackFinalText+interimPart).trim();if(spoken){promptBox.value=spoken;promptBox.dispatchEvent(new Event('input'))}};
-    recognition.onerror=event=>{mic.classList.remove('listening');$('connectionStatus').textContent='READY';showToast(event.error==='not-allowed'?'Lolani microphone mu browser settings.':'Voice input sinagwire. Yesaninso.','error')};
-    recognition.onend=()=>{mic.classList.remove('listening');$('connectionStatus').textContent='READY';promptBox.focus()};
-    try{recognition.start()}catch(e){showToast('Microphone sinayambe. Yesaninso.','error')}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    showToast('Voice input siyikupezeka mu browser iyi. Gwiritsani ntchito Google Chrome yatsopano ndipo lolani microphone.','error');
+    return;
+  }
+  if(recognition){
+    try{recognition.stop()}catch(e){}
+    recognition=null;
+    mic.classList.remove('listening');
+    $('connectionStatus').textContent='READY';
     return;
   }
   try{
-    voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    const mimeType=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(type=>MediaRecorder.isTypeSupported(type))||'';
-    voiceRecorder=new MediaRecorder(voiceStream,mimeType?{mimeType}:undefined);voiceChunks=[];
-    voiceRecorder.ondataavailable=event=>{if(event.data&&event.data.size)voiceChunks.push(event.data)};
-    voiceRecorder.onstart=()=>{mic.classList.add('recording');mic.textContent='■';$('connectionStatus').textContent='RECORDING';showToast('Lankhulani Chichewa. Mukamaliza, dinaninso batani la maikolofoni.')};
-    voiceRecorder.onerror=()=>showToast('Kujambula mawu kwalephera. Yesaninso.','error');
-    voiceRecorder.onstop=async()=>{
-      clearTimeout(recordingLimitTimer);mic.classList.remove('recording');mic.textContent='♩';
-      voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;
-      $('connectionStatus').textContent='TRANSCRIBING';
-      const blob=new Blob(voiceChunks,{type:voiceRecorder?.mimeType||'audio/webm'});voiceRecorder=null;voiceChunks=[];
-      if(!blob.size){$('connectionStatus').textContent='READY';showToast('Sindinamve mawu. Lankhulaninso.','error');return}
-      try{
-        const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-        const response=await fetch('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audioBase64:btoa(binary),mimeType:blob.type||'audio/webm',language:$('voiceLanguage').value})});
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok||!data.transcript)throw new Error(data.error||'TRANSCRIPTION_FAILED');
-        promptBox.value=data.transcript.trim();promptBox.dispatchEvent(new Event('input'));promptBox.focus();$('connectionStatus').textContent='READY';
-        if(data.warning==='NYANJA_SPEECH_SERVICE_NOT_CONFIGURED')showToast('Mawu alembedwa pogwiritsa ntchito njira yosungira. Kuti Chichewa chikhale cholondola kwambiri, Cloud Speech iyenera kulumikizidwa.');else showToast('Mawu asinthidwa kukhala malemba. Werengani kaye, kenako dinani Send.');
-        if(await window.executeSmartBuwabaVoiceCommand?.(promptBox.value))promptBox.value='';
-      }catch(error){$('connectionStatus').textContent='READY';const messages={GEMINI_API_KEY_MISSING:'Server ikusowa GEMINI_API_KEY mu Vercel.',AUDIO_TOO_LARGE:'Mawu ndi aatali kwambiri. Chepetsani kujambula.',TRANSCRIPTION_FAILED:'Sindinathe kusintha mawu kukhala malemba. Yesaninso.'};showToast(messages[error.message]||'Kulemba mawu kwalephera. Yang’anani intaneti, kenako yesaninso.','error');console.error('Chichewa transcription error:',error)}
+    const active=new SR();
+    recognition=active;
+    const selected=$('voiceLanguage').value;
+    active.lang=selected==='auto'?'en-US':selected;
+    active.continuous=false;
+    active.interimResults=true;
+    active.maxAlternatives=1;
+    let finalText='';
+    mic.classList.add('listening');
+    mic.textContent='■';
+    $('connectionStatus').textContent='LISTENING';
+    showToast('JARVIS akumvetsera. Lankhulani tsopano.');
+    active.onresult=event=>{
+      let interim='';
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const transcript=(event.results[i][0]?.transcript||'').trim();
+        if(event.results[i].isFinal)finalText+=' '+transcript;
+        else interim+=' '+transcript;
+      }
+      const heard=(finalText||interim).trim();
+      if(heard){
+        promptBox.value=heard;
+        promptBox.dispatchEvent(new Event('input'));
+      }
     };
-    voiceRecorder.start();recordingLimitTimer=setTimeout(()=>{if(voiceRecorder?.state==='recording'){showToast('Kujambula kwafika masekondi 45. Ndikusintha mawu anu.');voiceRecorder.stop()}},45000);
-  }catch(error){voiceStream?.getTracks().forEach(track=>track.stop());voiceStream=null;$('connectionStatus').textContent='READY';showToast(error.name==='NotAllowedError'?'Lolani microphone mu browser settings.':'Microphone sinapezeke. Yang’anani chilolezo chake.','error')}
+    active.onerror=event=>{
+      const errors={
+        'not-allowed':'Lolani microphone mu Chrome site settings.',
+        'service-not-allowed':'Browser yakana kugwiritsa ntchito microphone. Yang’anani site permissions.',
+        'language-not-supported':'Chinenero chimene mwasankha sichikupezeka pa voice recognition ya browser. Yesani English (US).',
+        'network':'Voice recognition ikufuna intaneti. Yang’anani network yanu.',
+        'no-speech':'Sindinamve mawu. Dinani microphone ndipo lankhulaninso.',
+        'audio-capture':'Microphone sinapezeke. Onani ngati ikugwira ntchito.'
+      };
+      showToast(errors[event.error]||'Voice input yasokonekera. Yesaninso.','error');
+    };
+    active.onend=()=>{
+      if(recognition===active)recognition=null;
+      mic.classList.remove('listening');
+      mic.textContent='♩';
+      $('connectionStatus').textContent='READY';
+      if(finalText.trim()){
+        promptBox.value=finalText.trim();
+        promptBox.dispatchEvent(new Event('input'));
+        promptBox.focus();
+        showToast('JARVIS wamva mawu anu. Yang’anani mawuwo, kenako dinani Send.');
+      }
+    };
+    active.start();
+  }catch(error){
+    recognition=null;
+    mic.classList.remove('listening');
+    mic.textContent='♩';
+    $('connectionStatus').textContent='READY';
+    showToast('Microphone sinayambe. Lolani microphone mu browser ndipo yesaninso.','error');
+  }
 }
-$('mic').addEventListener('click',startVoice);$('voiceCard').addEventListener('click',()=>window.openVoiceStudio?.());
+$('mic').addEventListener('click',startVoice);
 restoreLatestConversation();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(err=>console.warn('Offline cache unavailable:',err)))}
 </script>
@@ -2152,7 +2187,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
  $('mobileHome')?.addEventListener('click',()=>{activate('mobileHome');$('hero')?.classList.remove('hidden');$('cards')?.classList.remove('hidden');$('hero')?.scrollIntoView({behavior:'smooth',block:'start'});});
  $('mobileChats')?.addEventListener('click',()=>{activate('mobileChats');$('messages')?.scrollIntoView({behavior:'smooth',block:'end'});$('prompt')?.focus();});
  $('mobileNewChat')?.addEventListener('click',()=>{$('newChat')?.click();activate('mobileHome');});
- $('mobileVoice')?.addEventListener('click',()=>{activate('mobileVoice');$('voiceStudioButton')?.click();});
+ $('mobileVoice')?.addEventListener('click',()=>{activate('mobileVoice');$('mic')?.click();});
  $('mobileAccount')?.addEventListener('click',()=>{activate('mobileAccount');const signout=$('signOutButton');if(signout&&!signout.classList.contains('hidden'))signout.click();else showToast('Muli mu Guest mode. Lowani kapena pangani account kuchokera pa sign-in screen.');});
 })();
 </script>
