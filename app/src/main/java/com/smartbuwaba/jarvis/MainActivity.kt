@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -65,6 +66,12 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.ic_launcher)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "Smart Buwaba SB logo"
+        }
+        top.addView(logo, LinearLayout.LayoutParams(54, 54).apply { marginEnd = 10 })
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(label("HEY BUWABA", 25f, cyan, true), LinearLayout.LayoutParams(-2, 38))
         brand.addView(label("PERSONAL AI COMMAND CENTRE", 9f, green, true), LinearLayout.LayoutParams(-2, 22))
