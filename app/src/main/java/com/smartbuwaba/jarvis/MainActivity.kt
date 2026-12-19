@@ -101,8 +101,8 @@ class MainActivity : Activity() {
         }
         top.addView(logo, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginEnd = dp(10) })
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
-        brand.addView(label("HEY BUWABA", 25f, cyan, true), LinearLayout.LayoutParams(-2, 38))
-        brand.addView(label("PERSONAL AI COMMAND CENTRE", 9f, green, true), LinearLayout.LayoutParams(-2, 22))
+        brand.addView(label("HEY BUWABA", 25f, cyan, true), LinearLayout.LayoutParams(-2, dp(38)))
+        brand.addView(label("PERSONAL AI COMMAND CENTRE", 9f, green, true), LinearLayout.LayoutParams(-2, dp(22)))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
         top.addView(label("● VOICE OFF", 10f, pale, true), LinearLayout.LayoutParams(-2, dp(40)))
         root.addView(top, LinearLayout.LayoutParams(-1, dp(58)))
