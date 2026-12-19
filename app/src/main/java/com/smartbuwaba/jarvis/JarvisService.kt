@@ -63,6 +63,7 @@ class JarvisService : Service(), RecognitionListener {
             return START_NOT_STICKY
         }
         startForeground(NOTIFICATION_ID, buildNotification())
+        updateStatus("Voice assistant active — listening for Hey Buwaba")
         beginRecognition()
         return START_STICKY
     }
@@ -237,6 +238,8 @@ class JarvisService : Service(), RecognitionListener {
 
     private fun updateStatus(status: String) {
         lastStatus = status
+        sendBroadcast(Intent(ACTION_STATUS).setPackage(packageName)
+            .putExtra(EXTRA_STATUS, status))
         if (Build.VERSION.SDK_INT >= 26) getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification())
     }
@@ -277,6 +280,8 @@ class JarvisService : Service(), RecognitionListener {
     companion object {
         const val ACTION_START = "com.smartbuwaba.jarvis.START"
         const val ACTION_STOP = "com.smartbuwaba.jarvis.STOP"
+        const val ACTION_STATUS = "com.smartbuwaba.jarvis.STATUS"
+        const val EXTRA_STATUS = "status"
         private const val CHANNEL_ID = "buwaba_jarvis_voice"
         private const val NOTIFICATION_ID = 1001
     }
