@@ -3,6 +3,9 @@ package com.smartbuwaba.jarvis
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -28,6 +31,31 @@ class MainActivity : Activity() {
     private val blue = Color.rgb(25, 95, 255)
     private val green = Color.rgb(0, 235, 180)
     private val pale = Color.rgb(220, 242, 255)
+    private var receiverRegistered = false
+    private val statusReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val message = intent?.getStringExtra(JarvisService.EXTRA_STATUS) ?: return
+            if (::status.isInitialized) status.text = message.uppercase()
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(JarvisService.ACTION_STATUS)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        else registerReceiver(statusReceiver, filter)
+        receiverRegistered = true
+    }
+
+    override fun onStop() {
+        if (receiverRegistered) {
+            unregisterReceiver(statusReceiver)
+            receiverRegistered = false
+        }
+        super.onStop()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +67,7 @@ class MainActivity : Activity() {
 
     private fun rounded(color: Int, stroke: Int = cyan): GradientDrawable =
         GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(color, Color.rgb(5, 15, 35))).apply {
-            cornerRadius = 24f
+            cornerRadius = dp(24).toFloat()
             setStroke(1, stroke)
         }
 
@@ -58,7 +86,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(18, 18, 18, 24)
+            setPadding(dp(18), dp(18), dp(18), dp(24))
             setBackgroundColor(navy)
         }
 
@@ -71,39 +99,39 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "Smart Buwaba SB logo"
         }
-        top.addView(logo, LinearLayout.LayoutParams(54, 54).apply { marginEnd = 10 })
+        top.addView(logo, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginEnd = dp(10) })
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(label("HEY BUWABA", 25f, cyan, true), LinearLayout.LayoutParams(-2, 38))
         brand.addView(label("PERSONAL AI COMMAND CENTRE", 9f, green, true), LinearLayout.LayoutParams(-2, 22))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(label("● ONLINE", 11f, green, true), LinearLayout.LayoutParams(-2, 40))
-        root.addView(top, LinearLayout.LayoutParams(-1, 58))
+        top.addView(label("● VOICE OFF", 10f, pale, true), LinearLayout.LayoutParams(-2, dp(40)))
+        root.addView(top, LinearLayout.LayoutParams(-1, dp(58)))
 
         val corePanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(5, 20, 43))
-            setPadding(8, 8, 8, 12)
+            setPadding(dp(8), dp(8), dp(8), dp(12))
         }
         corePanel.addView(label("J.A.R.V.I.S  •  BUWABA CORE", 11f, pale, true))
-        corePanel.addView(ArcReactorView(), LinearLayout.LayoutParams(-1, 248))
+        corePanel.addView(ArcReactorView(), LinearLayout.LayoutParams(-1, dp(248)))
         corePanel.addView(label("YOUR SMART ASSISTANT", 12f, cyan, true))
         corePanel.addView(label("Say  “Hey Buwaba”  to begin", 13f, pale))
-        root.addView(corePanel, LinearLayout.LayoutParams(-1, 318).apply { topMargin = 12; bottomMargin = 14 })
+        root.addView(corePanel, LinearLayout.LayoutParams(-1, dp(318)).apply { topMargin = dp(12); bottomMargin = dp(14) })
 
         val greeting = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(5, 29, 54), green)
-            setPadding(12, 12, 12, 12)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         greeting.addView(label("◖ )))   VOICE INTERFACE", 11f, green, true))
         greeting.addView(label("Hello. I’m Buwaba.", 19f, pale, true))
         greeting.addView(label("Ndili pano kukuthandiza.", 13f, pale))
-        root.addView(greeting, LinearLayout.LayoutParams(-1, 98).apply { bottomMargin = 12 })
+        root.addView(greeting, LinearLayout.LayoutParams(-1, dp(98)).apply { bottomMargin = dp(12) })
 
         status = label("SYSTEM STANDBY", 12f, green, true)
-        root.addView(status, LinearLayout.LayoutParams(-1, 32))
+        root.addView(status, LinearLayout.LayoutParams(-1, dp(32)))
 
         val start = Button(this).apply {
             text = "🎙   ACTIVATE HEY BUWABA"
@@ -113,13 +141,13 @@ class MainActivity : Activity() {
             setBackgroundTintList(android.content.res.ColorStateList.valueOf(green))
             setOnClickListener { requestAndStart() }
         }
-        root.addView(start, LinearLayout.LayoutParams(-1, 54).apply { bottomMargin = 8 })
+        root.addView(start, LinearLayout.LayoutParams(-1, dp(54)).apply { bottomMargin = dp(8) })
         val stop = Button(this).apply {
             text = "■   STOP LISTENING"
             isAllCaps = false
             setOnClickListener { stopAssistant() }
         }
-        root.addView(stop, LinearLayout.LayoutParams(-1, 46).apply { bottomMargin = 16 })
+        root.addView(stop, LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(16) })
 
         root.addView(label("COMMAND MODULES", 12f, cyan, true), LinearLayout.LayoutParams(-1, 32))
         val grid = GridLayout(this).apply { columnCount = 2 }
@@ -144,13 +172,13 @@ class MainActivity : Activity() {
             }
             grid.addView(b, GridLayout.LayoutParams().apply {
                 width = 0
-                height = 58
+                height = dp(58)
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(4, 4, 4, 4)
+                setMargins(dp(4), dp(4), dp(4), dp(4))
             })
         }
         root.addView(grid, LinearLayout.LayoutParams(-1, -2))
-        root.addView(label("HOME   •   AI ASSISTANT   •   DEVICE CONTROL", 9f, green, true), LinearLayout.LayoutParams(-1, 42))
+        root.addView(label("HOME   •   AI ASSISTANT   •   DEVICE CONTROL", 9f, green, true), LinearLayout.LayoutParams(-1, dp(42)))
         scroll.addView(root)
         setContentView(scroll)
     }
@@ -182,7 +210,7 @@ class MainActivity : Activity() {
         try {
             val intent = Intent(this, JarvisService::class.java).setAction(JarvisService.ACTION_START)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
-            status.text = "JARVIS ACTIVE • BACKGROUND LISTENER"
+            status.text = "STARTING VOICE LISTENER..."
         } catch (_: Exception) {
             status.text = "COULD NOT START VOICE SERVICE"
             Toast.makeText(this, "Unable to start voice assistant", Toast.LENGTH_SHORT).show()
