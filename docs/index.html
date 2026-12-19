@@ -1,42 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071321"><meta name="description" content="HEY BUWABA — Smart Buwaba AI personal assistant for Android.">
-<title>HEY BUWABA | Smart Buwaba AI</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#030805">
+<meta name="description" content="Official SMART BUWABA AI Android app download page.">
+<title>SMART BUWABA AI — Android</title>
 <style>
-:root{color-scheme:dark;--bg:#06111e;--panel:#0b1d2d;--cyan:#45e7f5;--green:#45f0a0;--muted:#9bb3c5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,Arial,sans-serif;color:#edfaff;background:radial-gradient(ellipse at 50% 0%,#10354a 0%,#071827 43%,#040b14 100%);display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:13px;padding:22px max(22px,calc((100% - 1050px)/2));border-bottom:1px solid #1b3b4d;background:#061321aa}
-.logo{width:48px;height:48px;border:1px solid #2ce4ed;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:-2px;color:var(--cyan);box-shadow:0 0 22px #20dce544}.logo span{color:var(--green)}
-.brand{font-weight:850;letter-spacing:2px}.sub{font-size:10px;letter-spacing:2.3px;color:var(--muted);margin-top:4px}
-main{width:min(920px,calc(100% - 36px));margin:auto;padding:64px 0 72px;text-align:center}
-.eyebrow{color:var(--green);letter-spacing:4px;font-size:11px;font-weight:800}
-h1{font-size:clamp(38px,8vw,68px);line-height:1.04;margin:17px 0 12px;letter-spacing:-2px}h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 28px #31dfea55}
-.lead{color:#b4c8d6;line-height:1.7;max-width:590px;margin:0 auto}
-.core{width:170px;height:170px;margin:36px auto 32px;border-radius:50%;display:grid;place-items:center;border:1px solid #31ddea88;box-shadow:0 0 25px #24d8e533,inset 0 0 30px #24d8e522;position:relative;background:radial-gradient(circle,#12384a,#071624 68%);font-size:30px;font-weight:900;color:var(--cyan)}
-.core:before,.core:after{content:"";position:absolute;inset:10px;border:1px solid #42e8ef66;border-radius:50%}.core:after{inset:-8px;border-color:#46efa055;transform:rotate(35deg) scaleX(.8)}
-.download{display:inline-flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;background:linear-gradient(100deg,#21d5e7,#40efa0);color:#04131b;font-weight:900;letter-spacing:1px;padding:18px 28px;border-radius:14px;box-shadow:0 8px 35px #27e1ce33;min-width:min(330px,100%);transition:transform .2s,filter .2s}
-.download:hover{transform:translateY(-2px);filter:brightness(1.08)}.note{font-size:12px;color:#8fa9bb;margin-top:15px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:54px 0 0;text-align:left}
-.feature{background:linear-gradient(145deg,#10283a,#091725);border:1px solid #1a4053;border-radius:16px;padding:19px}.feature b{display:block;color:var(--cyan);font-size:13px;letter-spacing:1px;margin-bottom:8px}.feature p{font-size:12px;color:#a9bdca;line-height:1.6;margin:0}
-footer{text-align:center;color:#688397;font-size:11px;padding:20px;border-top:1px solid #173143}
-@media(max-width:620px){main{padding:48px 0}.features{grid-template-columns:1fr}.feature{text-align:center}header{padding:16px 20px}}
+:root{color-scheme:dark;--bg:#030805;--line:#245b2c;--green:#75ff45;--mint:#b6ff91;--muted:#a7b9a7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#164b22 0,transparent 48%),linear-gradient(180deg,#030805,#061009 55%,#020503);color:#f5fff2;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{width:min(1100px,100%);margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.4px}.logo{width:48px;height:48px;border:1.5px solid var(--green);border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#15371a,#061009);box-shadow:0 0 24px #62ff2433}.logo svg{width:32px;height:32px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:var(--mint);font-weight:700;margin-top:3px}
+.tag{border:1px solid #2c7136;border-radius:99px;padding:8px 12px;color:var(--mint);font-size:11px;letter-spacing:1px}
+main{width:min(1000px,100%);margin:auto;padding:42px 24px 65px;flex:1;text-align:center}
+.orb{width:158px;height:158px;margin:4px auto 28px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#173c20 0,#0a1a0e 58%,#050b07 72%);border:1px solid #4b9f43;box-shadow:0 0 55px #56ff3529,inset 0 0 35px #65ff2422}
+.orb:before,.orb:after{content:"";position:absolute;inset:10px;border:1px solid #75ff455c;border-radius:50%;animation:spin 12s linear infinite}.orb:after{inset:-8px;border-style:dashed;opacity:.5;animation-direction:reverse;animation-duration:28s}
+.orb svg{width:84px;height:84px;filter:drop-shadow(0 0 14px #76ff46)}@keyframes spin{to{transform:rotate(360deg)}}
+.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:4px}h1{font-size:clamp(38px,8vw,72px);letter-spacing:-3px;line-height:1.02;margin:15px 0}h1 span{color:var(--green);text-shadow:0 0 28px #6dff4233}
+.lead{max-width:610px;margin:0 auto;color:#c2d2c0;font-size:15px;line-height:1.8}
+.download{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:30px auto 12px;padding:17px 27px;min-width:min(310px,100%);border-radius:16px;background:linear-gradient(110deg,#9bff67,#51ed39);color:#061006;text-decoration:none;font-weight:900;font-size:16px;box-shadow:0 10px 40px #65ff2430;transition:.2s}
+.download:hover{transform:translateY(-3px);filter:brightness(1.06)}.download svg{width:22px;height:22px}.version{font-size:11px;color:#91a791;margin:7px 0 34px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;text-align:left;margin:32px auto;max-width:850px}.feature{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(145deg,#0d1c11,#071009);min-height:130px}.feature b{display:block;color:var(--mint);font-size:14px;margin-bottom:8px}.feature p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.steps{max-width:650px;margin:34px auto 0;padding:22px;text-align:left;border:1px solid #204b28;border-radius:18px;background:#07110a}.steps h2{font-size:17px;margin:0 0 14px}.steps ol{padding-left:21px;margin:0;color:#c3d4c0;font-size:13px;line-height:2}
+.notice{max-width:650px;margin:15px auto 0;color:#899c88;font-size:11px;line-height:1.7}footer{border-top:1px solid #183c20;padding:20px 24px;text-align:center;color:#788b78;font-size:11px}
+@media(max-width:650px){header{padding:16px}.tag{font-size:9px}main{padding:35px 17px 50px}.orb{width:138px;height:138px}.features{grid-template-columns:1fr;gap:9px}.feature{min-height:0;padding:16px}.brand{font-size:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
-<header><div class="logo">S<span>B</span></div><div><div class="brand">SMART BUWABA AI</div><div class="sub">PERSONAL AI TECHNOLOGY</div></div></header>
+<header><div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M43 12H25C15 12 12 19 12 25c0 6 4 10 10 11l15 3c5 1 7 3 7 7s-3 7-9 7H14" stroke="#75ff45" stroke-width="6" stroke-linecap="round"/><path d="M25 12v40" stroke="#b6ff91" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg></div><div>SMART BUWABA<small>AI • ANDROID ASSISTANT</small></div></div><div class="tag">OFFICIAL DOWNLOAD</div></header>
 <main>
-<div class="eyebrow">ANDROID VOICE ASSISTANT</div>
-<h1>MEET <em>HEY BUWABA</em></h1>
-<p class="lead">Your personal assistant. Speak, ask, and open supported apps using your voice — built with the Smart Buwaba AI identity.</p>
-<div class="core">SB</div>
-<a class="download" href="./download/HEY-BUWABA.apk" download><span>↓</span> DOWNLOAD APK</a>
-<div class="note">Android APK • Download using Chrome</div>
-<section class="features">
-<div class="feature"><b>VOICE CONTROL</b><p>Use voice commands to open supported apps on your Android phone.</p></div>
-<div class="feature"><b>CHICHEWA & ENGLISH</b><p>Speech recognition and spoken responses depend on languages supported by your device.</p></div>
-<div class="feature"><b>SMART DESIGN</b><p>A dark futuristic interface with the SB identity and cyan-green accents.</p></div>
-</section>
-</main>
-<footer>© SMART BUWABA AI · HEY BUWABA</footer>
+<div class="orb" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none"><path d="M68 17H39C22 17 17 28 17 39c0 10 7 17 18 19l25 5c9 2 13 6 13 13 0 8-6 12-16 12H20" stroke="#79ff4a" stroke-width="8" stroke-linecap="round"/><path d="M39 17v71" stroke="#c0ff9e" stroke-width="5" stroke-linecap="round"/><circle cx="78" cy="20" r="5" fill="#b6ff91"/></svg></div>
+<div class="eyebrow">YOUR PERSONAL AI ASSISTANT</div><h1>MEET <span>SMART BUWABA AI</span></h1>
+<p class="lead">A smarter assistant for your Android phone. Chat, explore voice features, and access supported phone shortcuts from one place.</p>
+<a class="download" href="./download/HEY-BUWABA.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg> DOWNLOAD APK</a>
+<div class="version">Android app • APK download • Free</div>
+<section class="features"><article class="feature"><b>✦ AI assistant</b><p>Chat with the Smart Buwaba AI experience when its online service is available.</p></article><article class="feature"><b>◉ Voice features</b><p>Use supported microphone and speech features. Device and language support can vary.</p></article><article class="feature"><b>⌘ Phone shortcuts</b><p>Open supported apps and phone features with Android permissions and system limits.</p></article></section>
+<section class="steps"><h2>How to install</h2><ol><li>Tap <b>DOWNLOAD APK</b> above.</li><li>When the download finishes, open the APK file.</li><li>If Android asks, allow Chrome to install this app, then continue.</li><li>Open SMART BUWABA AI and grant only the permissions needed for features you choose to use.</li></ol></section>
+<p class="notice">Install only the APK from this official page. Android may show a warning for apps installed outside Play Store. Voice recognition, background listening, and app controls depend on your phone, Android version, permissions, and available services.</p>
+</main><footer>© SMART BUWABA AI · Built for Android</footer>
 </body></html>
